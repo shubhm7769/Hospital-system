@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jaiswal's Hospital and Management System - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body class="login-page">
+    <div class="login-container glass-card animate-fade-in">
+        <h1 class="login-title">Jaiswal's Hospital and Management System</h1>
+        <% if (error) { %>
+            <div class="alert alert-error">
+                <%= error %>
+            </div>
+            <% } %>
+
+                <form action="/login" method="POST">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" required placeholder="Enter your username">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+                </form>
+
+                <div class="login-highlights">
+                    <div class="highlight-item">
+                        <span class="highlight-icon">✨</span>
+                        <div>
+                            <h4>Helpful & Guaranteed</h4>
+                            <p>Professional care with guaranteed satisfaction for every patient.</p>
+                        </div>
+                    </div>
+                    <div class="highlight-item">
+                        <span class="highlight-icon">🔬</span>
+                        <div>
+                            <h4>Advanced Technology</h4>
+                            <p>Equipped with large, state-of-the-art checkup machines.</p>
+                        </div>
+                    </div>
+                </div>
+    </div>
+</body>
+
+</html>

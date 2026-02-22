@@ -1,0 +1,44 @@
+<%- include('../partials/header', { title: 'Doctors' }) %>
+
+    <div class="page-header animate-fade-in">
+        <h1>Doctor Management</h1>
+        <a href="/doctors/add" class="btn btn-primary">Add New Doctor</a>
+    </div>
+
+    <div class="glass-card mt-2">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Specialization</th>
+                    <th>Availability</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% doctors.forEach(doctor=> { %>
+                    <tr>
+                        <td>
+                            <%= doctor.id %>
+                        </td>
+                        <td>
+                            <%= doctor.name %>
+                        </td>
+                        <td>
+                            <%= doctor.specialization %>
+                        </td>
+                        <td>
+                            <%= doctor.availability %>
+                        </td>
+                        <td>
+                            <a href="/doctors/delete/<%= doctor.id %>" class="btn-link text-danger"
+                                onclick="return confirm('Are you sure?')">Delete</a>
+                        </td>
+                    </tr>
+                    <% }) %>
+            </tbody>
+        </table>
+    </div>
+
+    <%- include('../partials/footer') %>

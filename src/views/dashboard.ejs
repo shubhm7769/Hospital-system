@@ -1,0 +1,33 @@
+<%- include('partials/header', { title: 'Dashboard' }) %>
+
+    <div class="dashboard-header animate-fade-in">
+        <h1>Welcome, <%= user.full_name %>!</h1>
+        <p>Role: <span class="badge">
+                <%= user.role.toUpperCase() %>
+            </span></p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card glass-card">
+            <h3>Patients</h3>
+            <p>Manage all patient records</p>
+            <a href="/patients" class="btn btn-secondary">Go to Patients</a>
+        </div>
+        <div class="stat-card glass-card">
+            <h3>Doctors</h3>
+            <p>Manage doctor schedules</p>
+            <a href="/doctors" class="btn btn-secondary">Go to Doctors</a>
+        </div>
+        <div class="stat-card glass-card">
+            <h3>Billing</h3>
+            <p>Handle patient invoices</p>
+            <a href="/billing" class="btn btn-secondary">Go to Billing</a>
+        </div>
+        <div class="stat-card glass-card facility-card">
+            <h3>Special Facilities</h3>
+            <p>Equipped with advanced medical machines for precise checkups and guaranteed care.</p>
+            <span class="badge">Advanced Tech</span>
+        </div>
+    </div>
+
+    <%- include('partials/footer') %>

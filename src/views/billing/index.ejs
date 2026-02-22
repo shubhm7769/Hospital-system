@@ -1,0 +1,49 @@
+<%- include('../partials/header', { title: 'Billing' }) %>
+
+    <div class="page-header animate-fade-in">
+        <h1>Billing Management</h1>
+    </div>
+
+    <div class="glass-card mt-2">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Bill ID</th>
+                    <th>Patient</th>
+                    <th>Total Amount</th>
+                    <th>Payment Method</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% bills.forEach(bill=> { %>
+                    <tr>
+                        <td>
+                            <%= bill.id %>
+                        </td>
+                        <td>
+                            <%= bill.Patient ? bill.Patient.name : 'N/A' %>
+                        </td>
+                        <td>$<%= bill.total_amount %>
+                        </td>
+                        <td>
+                            <span class="badge payment-method-badge">
+                                <%= bill.payment_method %>
+                            </span>
+                        </td>
+                        <td><span class="badge <%= bill.payment_status.toLowerCase() %>">
+                                <%= bill.payment_status %>
+                            </span></td>
+                        <td>
+                            <% if (bill.payment_status==='Unpaid' ) { %>
+                                <a href="/billing/paid/<%= bill.id %>" class="btn-link text-success">Mark as Paid</a>
+                                <% } %>
+                        </td>
+                    </tr>
+                    <% }) %>
+            </tbody>
+        </table>
+    </div>
+
+    <%- include('../partials/footer') %>
