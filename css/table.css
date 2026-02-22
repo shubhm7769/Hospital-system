@@ -1,0 +1,75 @@
+/* css/table.css */
+.table-container {
+    background: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(10px);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-top: 2rem;
+    box-shadow: var(--shadow-vibrant);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: rgba(255, 255, 255, 0.6);
+    padding: 1.5rem;
+    text-align: left;
+    font-size: 0.85rem;
+    font-weight: 900;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-bottom: 1px solid var(--border);
+}
+
+td {
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.02);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+tr:hover td {
+    background: rgba(99, 102, 241, 0.03);
+}
+
+.status-paid {
+    background: linear-gradient(135deg, #10b981, #34d399);
+    color: white;
+    padding: 0.5rem 1.25rem;
+    border-radius: 9999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+}
+
+.status-unpaid {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    color: white;
+    padding: 0.5rem 1.25rem;
+    border-radius: 9999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    box-shadow: 0 4px 10px rgba(245, 158, 11, 0.2);
+}
+
+.btn-sm {
+    padding: 0.6rem 1rem;
+    font-size: 0.85rem;
+    border-radius: 12px;
+}
+
+.btn-error {
+    background: linear-gradient(135deg, #ef4444, #fb7185);
+    color: white;
+}
+
+.search-bar {
+    max-width: 500px;
+    margin-bottom: 2.5rem;
+}

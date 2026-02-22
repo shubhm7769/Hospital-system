@@ -1,0 +1,7 @@
+{
+    "name": "shubham/hms",
+    "description": "Hospital Management System",
+    "require": {
+        "php": ">=7.4"
+    }
+}
