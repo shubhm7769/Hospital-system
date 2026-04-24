@@ -1,0 +1,92 @@
+<%- include('../partials/header', { title: 'Lab Test Configuration' }) %>
+
+<link rel="stylesheet" href="/bubble.css">
+
+<div class="bubble-container">
+    <div class="bubble-card bubble-animate-float">
+        <div class="bubble-card-header">
+            <a href="/lab/tests" class="btn-bubble-secondary"
+                style="position: absolute; left: 1.5rem; top: 1.5rem; padding: 0.75rem 1.25rem; border-radius: 1.5rem; font-size: 0.9rem;">
+                <i class="fas fa-chevron-left"></i> Back
+            </a>
+            <div class="header-icon" style="background: var(--bubble-primary); width: 80px; height: 80px; border-radius: 2rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2.5rem; color: white; box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);">
+                <i class="fas fa-vial"></i>
+            </div>
+            <h2>New Diagnostic Test</h2>
+            <p>Configure and publish a new laboratory test to the system</p>
+        </div>
+
+        <form action="/lab/tests/add" method="POST">
+            <div class="bubble-form-grid">
+                <div class="bubble-form-group full-width">
+                    <label class="bubble-label">Diagnostic Test Name</label>
+                    <div class="bubble-input-wrapper">
+                        <i class="fas fa-microscope"></i>
+                        <input type="text" name="name" required class="bubble-input" placeholder="e.g. Lipid Profile, HBA1C">
+                    </div>
+                </div>
+
+                <div class="bubble-form-group">
+                    <label class="bubble-label">Category</label>
+                    <div class="bubble-input-wrapper">
+                        <i class="fas fa-tag"></i>
+                        <select name="category" required class="bubble-input">
+                            <option value="Hematology">Hematology</option>
+                            <option value="Biochemistry">Biochemistry</option>
+                            <option value="Clinical Pathology">Clinical Pathology</option>
+                            <option value="Immunology">Immunology</option>
+                            <option value="Radiology">Radiology</option>
+                            <option value="Hormones">Hormones</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bubble-form-group">
+                    <label class="bubble-label">Base Price (INR)</label>
+                    <div class="bubble-input-wrapper">
+                        <i class="fas fa-indian-rupee-sign"></i>
+                        <input type="number" name="price" step="0.01" required min="0" value="0.00" class="bubble-input">
+                    </div>
+                </div>
+
+                <div class="bubble-form-group">
+                    <label class="bubble-label">Measurement Unit</label>
+                    <div class="bubble-input-wrapper">
+                        <i class="fas fa-vial-circle-check"></i>
+                        <input type="text" name="unit" class="bubble-input" placeholder="e.g. mg/dL, g/dL">
+                    </div>
+                </div>
+
+                <div class="bubble-form-group">
+                    <label class="bubble-label">Normal Range</label>
+                    <div class="bubble-input-wrapper">
+                        <i class="fas fa-arrows-left-right"></i>
+                        <input type="text" name="normal_range" class="bubble-input" placeholder="e.g. 13.5 - 17.5 g/dL">
+                    </div>
+                </div>
+
+                <div class="bubble-form-group full-width">
+                    <label class="bubble-label">Test Description & Requirements</label>
+                    <div class="bubble-input-wrapper">
+                        <i class="fas fa-info-circle" style="top: 1.25rem;"></i>
+                        <textarea name="description" rows="4" class="bubble-input" 
+                            placeholder="Enter test preparation details, normal ranges, etc..."
+                            style="min-height: 120px; resize: none;"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bubble-actions">
+                <button type="reset" class="btn-bubble-secondary">
+                    <i class="fas fa-undo"></i> Reset
+                </button>
+                <button type="submit" class="btn-bubble-primary" style="background: var(--bubble-primary); flex: 1;">
+                    <i class="fas fa-check-double"></i> Save and Publish Test
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

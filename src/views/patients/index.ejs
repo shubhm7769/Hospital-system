@@ -1,46 +1,81 @@
 <%- include('../partials/header', { title: 'Patients' }) %>
 
-    <div class="page-header animate-fade-in">
-        <h1>Patient Management</h1>
-        <a href="/patients/add" class="btn btn-primary">Add New Patient</a>
+<div class="view-header" style="flex-direction: row; justify-content: space-between; align-items: center;">
+    <div class="header-text">
+        <h2><i class="fas fa-procedures"></i> Patient Directory</h2>
+        <p class="text-muted">Manage patient registration and medical details.</p>
     </div>
+    <div class="header-actions">
+        <a href="/patients/add" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Register Patient
+        </a>
+    </div>
+</div>
 
-    <div class="glass-card mt-2">
+<div class="glass-card">
+    <div class="table-container">
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>ID</th>
+                    <th>Patient ID</th>
                     <th>Name</th>
-                    <th>Age</th>
-                    <th>Disease</th>
-                    <th>Actions</th>
+                    <th>Age / Gender</th>
+                    <th>Phone</th>
+                    <th>Registry Date</th>
+                    <th style="text-align: right;">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 <% patients.forEach(patient=> { %>
                     <tr>
                         <td>
-                            <%= patient.id %>
+                            <span style="font-weight: 700; color: var(--primary);">#<%= patient.id %></span>
                         </td>
                         <td>
-                            <%= patient.name %>
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <div class="user-avatar" style="width: 32px; height: 32px; font-size: 0.7rem;">
+                                    <%= patient.name.charAt(0).toUpperCase() %>
+                                </div>
+                                <a href="/patients/profile/<%= patient.id %>" style="text-decoration: none; color: inherit;">
+                                    <span style="font-weight: 600; cursor: pointer;" class="hover-primary">
+                                        <%= patient.name %>
+                                    </span>
+                                </a>
+                            </div>
                         </td>
                         <td>
-                            <%= patient.age %>
+                            <span style="font-weight: 600;">
+                                <%= patient.age %> Yrs
+                            </span> / <%= patient.gender %>
                         </td>
                         <td>
-                            <%= patient.disease %>
+                            <i class="fas fa-phone-alt" style="font-size: 0.75rem; color: var(--text-light); margin-right: 5px;"></i>
+                            <%= patient.contact %>
                         </td>
                         <td>
-                            <a href="/patients/edit/<%= patient.id %>" class="btn-link">Edit</a>
-                            <a href="/patients/delete/<%= patient.id %>" class="btn-link text-danger"
-                                onclick="return confirm('Are you sure?')">Delete</a>
-                            <a href="/billing/generate/<%= patient.id %>" class="btn-link text-success">Bill</a>
+                            <%= new Date(patient.createdAt).toLocaleDateString() %>
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+                                <a href="/patients/profile/<%= patient.id %>" class="btn btn-secondary btn-sm" title="View 360 Profile">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="/billing/generate/<%= patient.id %>" class="btn btn-primary btn-sm" style="background: var(--accent-purple);">
+                                    <i class="fas fa-file-invoice"></i> Bill
+                                </a>
+                                <a href="/patients/edit/<%= patient.id %>" class="btn btn-secondary btn-sm">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <a href="/patients/delete/<%= patient.id %>" class="btn btn-sm" style="background: rgba(244, 63, 94, 0.1); color: var(--danger); border: 1px solid rgba(244, 63, 94, 0.2);" onclick="return confirm('Delete this patient record?')">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </div>
                         </td>
                     </tr>
-                    <% }) %>
+                <% }) %>
             </tbody>
         </table>
     </div>
+</div>
 
-    <%- include('../partials/footer') %>
+<%- include('../partials/footer') %>

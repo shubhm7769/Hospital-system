@@ -1,0 +1,227 @@
+<%- include('../partials/header', { title: `Admission #${admission.id}` }) %>
+
+<style>
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+    .info-item {
+        background: var(--bg-main);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1rem 1.25rem;
+    }
+    .info-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--text-muted);
+        margin-bottom: 0.35rem;
+    }
+    .info-value {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+    .section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .rx-card {
+        background: var(--bg-main);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+    }
+    .rx-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border);
+    }
+    .rx-item-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 1rem;
+        font-size: 0.875rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid rgba(0,0,0,0.04);
+    }
+    .badge-admitted {
+        background: rgba(16, 185, 129, 0.15);
+        color: #10b981;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        padding: 0.3rem 0.85rem;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+    .badge-discharged {
+        background: rgba(100, 116, 139, 0.15);
+        color: #64748b;
+        border: 1px solid rgba(100, 116, 139, 0.3);
+        padding: 0.3rem 0.85rem;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+</style>
+
+<div class="view-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+        <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.25rem;">
+            <i class="fas fa-notes-medical" style="color: var(--primary);"></i>
+            Admission Detail — #<%= admission.id %>
+        </h2>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Complete admission record for <strong><%= admission.Patient ? admission.Patient.name : 'Unknown' %></strong></p>
+    </div>
+    <div style="display: flex; gap: 0.75rem; align-items: center;">
+        <% if(admission.status === 'Admitted') { %>
+            <span class="badge-admitted"><i class="fas fa-hospital-user"></i> Currently Admitted</span>
+        <% } else { %>
+            <span class="badge-discharged"><i class="fas fa-check-circle"></i> Discharged</span>
+        <% } %>
+        <a href="/ipd" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+    </div>
+</div>
+
+<!-- Patient & Admission Info -->
+<div class="glass-card" style="margin-bottom: 2rem; padding: 1.75rem;">
+    <div class="section-title"><i class="fas fa-user-injured"></i> Patient Information</div>
+    <div class="info-grid">
+        <div class="info-item">
+            <div class="info-label">Patient Name</div>
+            <div class="info-value"><%= admission.Patient ? admission.Patient.name : 'N/A' %></div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Age / Gender</div>
+            <div class="info-value"><%= admission.Patient ? admission.Patient.age : 'N/A' %> / <%= admission.Patient ? admission.Patient.gender : 'N/A' %></div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Contact</div>
+            <div class="info-value"><%= admission.Patient ? (admission.Patient.phone || '—') : '—' %></div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Attending Doctor</div>
+            <div class="info-value">Dr. <%= admission.Doctor ? admission.Doctor.name : 'N/A' %></div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Bed / Room</div>
+            <div class="info-value">
+                Bed <%= admission.Bed ? admission.Bed.bed_number : 'N/A' %>
+                <% if(admission.Bed && admission.Bed.Room) { %> — Room <%= admission.Bed.Room.room_number %><% } %>
+            </div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Ward</div>
+            <div class="info-value">
+                <% if(admission.Bed && admission.Bed.Room && admission.Bed.Room.Ward) { %>
+                    <%= admission.Bed.Room.Ward.name %>
+                <% } else { %>—<% } %>
+            </div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Admission Date</div>
+            <div class="info-value"><%= new Date(admission.admission_date).toLocaleString() %></div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Discharge Date</div>
+            <div class="info-value"><%= admission.discharge_date ? new Date(admission.discharge_date).toLocaleString() : '—' %></div>
+        </div>
+    </div>
+
+    <!-- Diagnosis & Notes -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+        <div class="info-item">
+            <div class="info-label">Diagnosis</div>
+            <div class="info-value" style="font-weight: 500; font-size: 0.95rem; margin-top: 0.25rem;"><%= admission.initial_diagnosis || '—' %></div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Notes / Clinical Summary</div>
+            <div class="info-value" style="font-weight: 500; font-size: 0.9rem; white-space: pre-wrap; margin-top: 0.25rem;"><%= admission.notes || '—' %></div>
+        </div>
+    </div>
+</div>
+
+<!-- Prescriptions -->
+<div class="glass-card" style="margin-bottom: 2rem; padding: 1.75rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <div class="section-title" style="margin-bottom: 0;"><i class="fas fa-file-prescription"></i> Prescriptions During Stay</div>
+        <a href="/pharmacy/prescriptions/add" class="btn btn-sm btn-primary"><i class="fas fa-plus"></i> New Prescription</a>
+    </div>
+
+    <% if(prescriptions && prescriptions.length > 0) { %>
+        <% prescriptions.forEach(rx => { %>
+            <div class="rx-card">
+                <div class="rx-header">
+                    <div>
+                        <span style="font-weight: 700; color: var(--primary);">#RX-<%= rx.id.toString().padStart(4, '0') %></span>
+                        <span style="color: var(--text-muted); font-size: 0.8rem; margin-left: 0.75rem;"><%= new Date(rx.createdAt).toLocaleDateString() %></span>
+                    </div>
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">
+                        Notes: <%= rx.notes || 'N/A' %>
+                    </span>
+                </div>
+                <!-- Medicine Items Header -->
+                <div class="rx-item-row" style="font-weight: 700; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                    <span>Medicine</span>
+                    <span>Dosage</span>
+                    <span>Qty</span>
+                </div>
+                <% if(rx.PrescriptionItems && rx.PrescriptionItems.length > 0) { %>
+                    <% rx.PrescriptionItems.forEach(item => { %>
+                        <div class="rx-item-row">
+                            <span style="font-weight: 600; color: var(--text-main);">
+                                <i class="fas fa-pills" style="color: var(--primary); font-size: 0.75rem;"></i>
+                                <%= item.Medicine ? item.Medicine.name : 'Unknown' %>
+                            </span>
+                            <span style="color: var(--text-muted);"><%= item.dosage %></span>
+                            <span style="font-weight: 600;"><%= item.quantity %> units</span>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;">No medicines in this prescription.</p>
+                <% } %>
+            </div>
+        <% }) %>
+    <% } else { %>
+        <div style="text-align: center; padding: 2rem; background: var(--bg-main); border-radius: 10px; border: 1px dashed var(--border);">
+            <i class="fas fa-file-medical" style="font-size: 2rem; color: var(--text-muted); opacity: 0.4; margin-bottom: 0.75rem; display: block;"></i>
+            <p style="color: var(--text-muted);">No prescriptions found for this patient during this stay.</p>
+        </div>
+    <% } %>
+</div>
+
+<!-- Action Buttons -->
+<div class="glass-card" style="padding: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="/ipd/report/<%= admission.id %>" class="btn btn-secondary">
+            <i class="fas fa-file-alt"></i> Print Discharge Report
+        </a>
+        <% if(admission.status === 'Admitted') { %>
+            <a href="/ipd/discharge/<%= admission.id %>" class="btn btn-primary">
+                <i class="fas fa-door-open"></i> Process Discharge
+            </a>
+        <% } %>
+    </div>
+
+    <% if(admission.status === 'Admitted') { %>
+        <form action="/ipd/cancel/<%= admission.id %>" method="POST" onsubmit="return confirm('Are you sure you want to CANCEL this admission? This will permanently delete the record and free the bed.');">
+            <button type="submit" class="btn" style="background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid rgba(239,68,68,0.3);">
+                <i class="fas fa-times-circle"></i> Cancel Admission
+            </button>
+        </form>
+    <% } %>
+</div>
+
+<%- include('../partials/footer') %>

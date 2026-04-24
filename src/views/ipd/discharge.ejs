@@ -1,0 +1,46 @@
+<%- include('../partials/header', { title: title }) %>
+
+<div class="view-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div class="header-text">
+        <h2 style="font-size: 1.25rem; color: var(--text-main); margin-bottom: 0.25rem;">Discharge Patient</h2>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Complete the discharge process for <%= admission.Patient.name %></p>
+    </div>
+</div>
+
+<div class="glass-card" style="max-width: 800px; margin: 0 auto; padding: 2rem;">
+    <h3 style="margin-bottom: 1.5rem; color: var(--primary);">Patient Information</h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; background: var(--bg-main); padding: 1.5rem; border-radius: 8px;">
+        <div>
+            <p style="margin-bottom: 0.5rem;"><span style="color: var(--text-muted);">Name:</span> <strong style="color: var(--text-main);"><%= admission.Patient.name %></strong></p>
+            <p style="margin-bottom: 0.5rem;"><span style="color: var(--text-muted);">Patient ID:</span> <strong style="color: var(--text-main);">#<%= admission.Patient.id %></strong></p>
+            <p style="margin-bottom: 0.5rem;"><span style="color: var(--text-muted);">Age/Gender:</span> <strong style="color: var(--text-main);"><%= admission.Patient.age %> / <%= admission.Patient.gender %></strong></p>
+        </div>
+        <div>
+            <p style="margin-bottom: 0.5rem;"><span style="color: var(--text-muted);">Admitted On:</span> <strong style="color: var(--text-main);"><%= new Date(admission.admission_date).toLocaleString() %></strong></p>
+            <p style="margin-bottom: 0.5rem;"><span style="color: var(--text-muted);">Bed:</span> <strong style="color: var(--text-main);">Bed <%= admission.Bed ? admission.Bed.bed_number : 'N/A' %></strong></p>
+            <p style="margin-bottom: 0.5rem;"><span style="color: var(--text-muted);">Attending Doctor:</span> <strong style="color: var(--text-main);">Dr. <%= admission.Doctor ? admission.Doctor.name : 'N/A' %></strong></p>
+        </div>
+    </div>
+
+    <form action="/ipd/discharge/<%= admission.id %>" method="POST">
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-main);">Final Diagnosis</label>
+            <input type="text" name="initial_diagnosis" class="form-control" value="<%= admission.initial_diagnosis %>" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-main); color: var(--text-main);">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 2rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-main);">Discharge Notes / Clinical Summary</label>
+            <textarea name="notes" class="form-control" rows="6" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-main); color: var(--text-main);"><%= admission.notes %></textarea>
+            <small style="color: var(--text-muted); display: block; margin-top: 0.5rem;">Provide detailed clinical summary, instructions given to patient, and follow-up advice.</small>
+        </div>
+
+        <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+            <a href="/ipd" class="btn btn-secondary" style="padding: 0.75rem 1.5rem;">Cancel</a>
+            <button type="submit" class="btn btn-danger" style="padding: 0.75rem 1.5rem; background: var(--danger); color: white; border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;" onclick="return confirm('Ensure all final medications are prescribed before discharging. Confirm discharge?')">
+                <i class="fas fa-sign-out-alt"></i> Complete Discharge
+            </button>
+        </div>
+    </form>
+</div>
+
+<%- include('../partials/footer') %>

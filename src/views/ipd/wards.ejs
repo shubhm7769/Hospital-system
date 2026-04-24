@@ -1,0 +1,80 @@
+<%- include('../partials/header', { title: 'Wards & Beds' }) %>
+
+<div class="view-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div class="header-text">
+        <h2 style="font-size: 1.25rem; color: var(--text-main); margin-bottom: 0.25rem;">Wards & Beds Overview</h2>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Check real-time availability of hospital beds.</p>
+    </div>
+    <div class="header-actions">
+        <a href="/ipd" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to IPD
+        </a>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+    <% wards.forEach(ward => { %>
+        <div class="glass-card" style="padding: 1.5rem; transition: transform 0.2s, box-shadow 0.2s; border-top: 4px solid var(--primary);">
+            <div style="display: flex; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 0.75rem;">
+                <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(var(--primary-rgb, 14, 165, 233), 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-right: 1rem; flex-shrink: 0;">
+                    <% if(ward.type === 'ICU' || ward.type === 'NICU') { %>
+                        <i class="fas fa-heartbeat" style="color: #ef4444;"></i>
+                    <% } else if(ward.type === 'Deluxe') { %>
+                        <i class="fas fa-star" style="color: #eab308;"></i>
+                    <% } else if(ward.type === 'Semi-Private') { %>
+                        <i class="fas fa-user-friends" style="color: #8b5cf6;"></i>
+                    <% } else { %>
+                        <i class="fas fa-clinic-medical" style="color: #3b82f6;"></i>
+                    <% } %>
+                </div>
+                <div>
+                    <h3 style="margin: 0; color: var(--text-main); font-size: 1.1rem; line-height: 1.2;"><%= ward.name %></h3>
+                    <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-muted); background: #f3f4f6; padding: 2px 8px; border-radius: 12px; display: inline-block; margin-top: 0.25rem;">
+                        <%= ward.type %>
+                    </span>
+                </div>
+            </div>
+            
+            <% if(ward.Rooms && ward.Rooms.length > 0) { %>
+                <% ward.Rooms.forEach(room => { %>
+                    <div style="margin-bottom: 1rem;">
+                        <div style="font-weight: 600; font-size: 0.9rem; color: var(--text-main); margin-bottom: 0.5rem;">
+                            Room <%= room.room_number %>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                            <% if(room.Beds && room.Beds.length > 0) { %>
+                                <% room.Beds.forEach(bed => { %>
+                                    <% if (bed.status === 'Occupied') { %>
+                                    <div style="padding: 0.5rem; border-radius: 6px; border: 1px solid #fecaca; background: #fef2f2; color: #ef4444; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;" title="Charge: ₹<%= bed.daily_charge %>/day">
+                                        <i class="fas fa-bed"></i> <%= bed.bed_number %>
+                                    </div>
+                                    <% } else if (bed.status === 'Maintenance') { %>
+                                    <div style="padding: 0.5rem; border-radius: 6px; border: 1px solid #fef08a; background: #fefce8; color: #eab308; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;" title="Charge: ₹<%= bed.daily_charge %>/day">
+                                        <i class="fas fa-bed"></i> <%= bed.bed_number %>
+                                    </div>
+                                    <% } else { %>
+                                    <div style="padding: 0.5rem; border-radius: 6px; border: 1px solid #a7f3d0; background: #ecfdf5; color: #10b981; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;" title="Charge: ₹<%= bed.daily_charge %>/day">
+                                        <i class="fas fa-bed"></i> <%= bed.bed_number %>
+                                    </div>
+                                    <% } %>
+                                <% }) %>
+                            <% } else { %>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">No beds configured.</span>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <p style="color: var(--text-muted); font-size: 0.85rem;">No rooms configured.</p>
+            <% } %>
+        </div>
+    <% }) %>
+    <% if(wards.length === 0) { %>
+        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-muted);" class="glass-card">
+            <i class="fas fa-info-circle fa-2x" style="margin-bottom: 1rem; opacity: 0.5;"></i>
+            <p>No wards configured in the system yet.</p>
+        </div>
+    <% } %>
+</div>
+
+<%- include('../partials/footer') %>

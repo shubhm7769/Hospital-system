@@ -1,0 +1,117 @@
+<%- include('../partials/header', { title: title }) %>
+
+<div class="report-container slide-up" id="printableReport">
+    <div class="glass-card" style="padding: 4rem; margin-bottom: 2rem; border-top: 8px solid var(--primary);">
+        <!-- Hospital Letterhead -->
+        <div style="text-align: center; margin-bottom: 3rem; border-bottom: 2px solid var(--border); padding-bottom: 2rem;">
+            <h1 style="font-size: 2.5rem; color: var(--primary); margin-bottom: 0.5rem; font-weight: 800;">Life Care Hospital</h1>
+            <p style="color: var(--text-muted); font-weight: 600;">Main Street, Digital City - 400001 | Contact: +91 98765 43210</p>
+            <h2 style="margin-top: 1.5rem; text-transform: uppercase; letter-spacing: 0.2em; font-size: 1.25rem; font-weight: 700;">Discharge Summary</h2>
+        </div>
+
+        <!-- Patient Info Grid -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-bottom: 3rem;">
+            <div>
+                <h4 style="color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em; margin-bottom: 1rem;">Patient Details</h4>
+                <p><strong>Name:</strong> <%= admission.Patient.name %></p>
+                <p><strong>Age/Gen:</strong> <%= admission.Patient.age %> Yrs / <%= admission.Patient.gender %></p>
+                <p><strong>PID:</strong> #<%= admission.Patient.id.toString().padStart(4, '0') %></p>
+                <p><strong>Contact:</strong> <%= admission.Patient.contact %></p>
+            </div>
+            <div>
+                <h4 style="color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em; margin-bottom: 1rem;">Admission Details</h4>
+                <p><strong>Adm. Date:</strong> <%= new Date(admission.admission_date).toLocaleDateString() %></p>
+                <p><strong>Dis. Date:</strong> <%= admission.discharge_date ? new Date(admission.discharge_date).toLocaleDateString() : 'N/A' %></p>
+                <p><strong>Bed/Room:</strong> Room <%= admission.Bed.Room ? admission.Bed.Room.room_number : 'N/A' %> - Bed <%= admission.Bed.bed_number %></p>
+                <p><strong>Doctor:</strong> Dr. <%= admission.Doctor.name %></p>
+            </div>
+        </div>
+
+        <!-- Medical Summary -->
+        <div style="margin-bottom: 3rem;">
+            <h4 style="border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 1rem; color: var(--primary);">Clinical Summary</h4>
+            <p><strong>Initial Diagnosis:</strong> <%= admission.initial_diagnosis %></p>
+            <div style="margin-top: 1rem; padding: 1.5rem; background: var(--bg-main); border-radius: 12px;">
+                <p><strong>Clinical Notes:</strong></p>
+                <p style="white-space: pre-line;"><%= admission.notes %></p>
+            </div>
+        </div>
+
+        <!-- Medications -->
+        <div style="margin-bottom: 3rem;">
+            <h4 style="border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 1rem; color: var(--primary);">Discharge Medications</h4>
+            <table class="data-table" style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th style="background: transparent;">Medicine Name</th>
+                        <th style="background: transparent;">Dosage</th>
+                        <th style="background: transparent;">Frequency</th>
+                        <th style="background: transparent;">Duration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (prescriptions.length > 0) { %>
+                        <% prescriptions[0].PrescriptionItems.forEach(item => { %>
+                            <tr>
+                                <td><%= item.Medicine.name %></td>
+                                <td><%= item.dosage %></td>
+                                <td><%= item.frequency %></td>
+                                <td><%= item.duration %> Days</td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-muted);">No discharge medication recorded.</td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Footer Signatures -->
+        <div style="display: flex; justify-content: space-between; margin-top: 6rem; padding-top: 2rem; border-top: 1px solid var(--border);">
+            <div style="text-align: center;">
+                <div style="width: 150px; border-bottom: 1px solid black; margin: 0 auto 0.5rem;"></div>
+                <p style="font-size: 0.8rem; font-weight: 700;">Patient/Relative Signature</p>
+            </div>
+            <div style="text-align: center;">
+                <div style="width: 150px; border-bottom: 1px solid black; margin: 0 auto 0.5rem;"></div>
+                <p style="font-size: 0.8rem; font-weight: 700;">Dr. <%= admission.Doctor.name %></p>
+                <p style="font-size: 0.7rem; color: var(--text-muted);">Consulting Physician</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions Hidden in Print -->
+    <div class="no-print" style="margin-bottom: 4rem; display: flex; gap: 1rem; justify-content: center;">
+        <button onclick="window.print()" class="btn btn-primary" style="padding: 1rem 3rem; font-size: 1.1rem;">
+            <i class="fas fa-print"></i> Print Discharge Summary
+        </button>
+        <a href="/ipd" class="btn btn-secondary" style="padding: 1rem 2rem;">Return to IPD List</a>
+    </div>
+</div>
+
+<style>
+@media print {
+    .sidebar, .topbar, .no-print, .fab {
+        display: none !important;
+    }
+    .main-container {
+        margin-left: 0 !important;
+        padding: 0 !important;
+    }
+    body {
+        background: white !important;
+    }
+    .glass-card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+    .content-area {
+        padding: 0 !important;
+    }
+}
+</style>
+
+<%- include('../partials/footer') %>

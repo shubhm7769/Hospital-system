@@ -1,0 +1,186 @@
+<%- include('../partials/header', { title: 'View Bill' }) %>
+
+    <div class="view-actions no-print"
+        style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+        <a href="/billing" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Finance
+        </a>
+        <div style="display: flex; gap: 1rem;">
+            <button onclick="window.print()" class="btn btn-secondary">
+                <i class="fas fa-print"></i> Print Invoice
+            </button>
+            <button id="download-pdf" class="btn btn-primary">
+                <i class="fas fa-file-pdf"></i> Download PDF
+            </button>
+        </div>
+    </div>
+
+    <div id="bill-content" class="glass-card animate-fade-in" style="max-width: 900px; margin: 0 auto; padding: 4rem;">
+        <div class="bill-header"
+            style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 3rem;">
+            <div class="hospital-info">
+                <div class="sidebar-logo" style="margin-bottom: 1rem; color: var(--primary);">
+                    <i class="fas fa-hospital-user" style="font-size: 2rem;"></i>
+                    <span style="font-size: 1.5rem; font-weight: 900;">Life Care Hospital and Management System</span>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 0.25rem;">123 Medical Avenue,
+                    Healthcare City</p>
+                <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 0.25rem;">Phone: +1 234 567 890
+                </p>
+                <p style="color: var(--text-muted); font-size: 0.875rem;">Email: support@lifecarehospital.com</p>
+            </div>
+            <div class="invoice-meta" style="text-align: right;">
+                <h2
+                    style="font-size: 2.5rem; font-weight: 900; color: var(--text-light); margin-bottom: 0.5rem; letter-spacing: 0.1em;">
+                    INVOICE</h2>
+                <p style="font-weight: 700; color: var(--text-main);">Invoice ID: <span style="color: var(--primary);">#
+                        <%= bill.id %>
+                    </span></p>
+                <p style="color: var(--text-muted); font-size: 0.875rem;">Date: <%= new
+                        Date(bill.createdAt).toLocaleDateString(undefined, { year: 'numeric' , month: 'long' ,
+                        day: 'numeric' }) %>
+                </p>
+            </div>
+        </div>
+
+        <div class="bill-divider" style="height: 1px; background: var(--border); margin: 3rem 0;"></div>
+
+        <div class="bill-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; margin-bottom: 3rem;">
+            <div class="patient-details">
+                <h4
+                    style="font-family: 'Outfit'; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    Billed To</h4>
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                    <div class="user-avatar" style="width: 48px; height: 48px; font-size: 1.25rem;">
+                        <%= bill.Patient ? bill.Patient.name.charAt(0) : 'P' %>
+                    </div>
+                    <div>
+                        <p style="font-weight: 800; font-size: 1.125rem; color: var(--text-main);">
+                            <%= bill.Patient ? bill.Patient.name : 'Unknown Patient' %>
+                        </p>
+                        <p style="color: var(--text-muted); font-size: 0.875rem;">Patient ID: #<%= bill.patient_id %>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="payment-details" style="text-align: right;">
+                <h4
+                    style="font-family: 'Outfit'; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    Payment Method</h4>
+                <div class="badge primary" style="font-size: 1rem; padding: 0.5rem 1.5rem; margin-bottom: 0.5rem;">
+                    <i class="fas fa-wallet" style="margin-right: 10px;"></i>
+                    <%= bill.payment_method %>
+                </div>
+                <p
+                    style="font-weight: 700; --status-color: <%= bill.payment_status === 'Paid' ? 'var(--secondary)' : 'var(--danger)' %>; color: var(--status-color);">
+                    <%= bill.payment_status %>
+                </p>
+            </div>
+        </div>
+
+        <div class="table-container"
+            style="margin-bottom: 3rem; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden;">
+            <table class="data-table">
+                <thead style="background: var(--bg-main);">
+                    <tr>
+                        <th>Service Description</th>
+                        <th style="text-align: right;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (bill.BillingItems && bill.BillingItems.length> 0) { %>
+                        <% bill.BillingItems.forEach(item=> { %>
+                            <tr>
+                                <td>
+                                    <%= item.description %>
+                                </td>
+                                <td style="text-align: right; font-weight: 700;">$<%= item.amount %>
+                                </td>
+                            </tr>
+                            <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td>Consultation Fees</td>
+                                        <td style="text-align: right; font-weight: 700;">$<%= bill.consultation_fees %>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Treatment Charges</td>
+                                        <td style="text-align: right; font-weight: 700;">$<%= bill.treatment_charges %>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Medicine Charges</td>
+                                        <td style="text-align: right; font-weight: 700;">$<%= bill.medicine_charges %>
+                                        </td>
+                                    </tr>
+                                    <% } %>
+                </tbody>
+                <tfoot style="background: var(--primary-light);">
+                    <tr>
+                        <td style="font-weight: 800; color: var(--primary-dark); font-size: 1.125rem;">Total Payable
+                            Amount</td>
+                        <td style="text-align: right; font-weight: 900; color: var(--primary-dark); font-size: 1.5rem;">
+                            $<%= bill.total_amount %>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="bill-footer"
+            style="text-align: center; color: var(--text-light); font-size: 0.875rem; border-top: 1px solid var(--border); padding-top: 2rem;">
+            <p style="margin-bottom: 0.5rem;">Thank you for trusting Life Care HMS for your medical care.</p>
+            <p style="font-size: 0.75rem;">Software generated invoice. Physical signature not required.</p>
+        </div>
+    </div>
+
+    <style>
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            body {
+                background: white !important;
+            }
+
+            .glass-card {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+            }
+
+            .app-wrapper,
+            .main-container,
+            .content-area {
+                display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .sidebar,
+            .topbar {
+                display: none !important;
+            }
+        }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        document.getElementById('download-pdf').addEventListener('click', function () {
+            const element = document.getElementById('bill-content');
+            const opt = {
+                margin: 0.5,
+                filename: 'LifeCare_HMS_Invoice_#<%= bill.id %>.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        });
+    </script>
+
+    <%- include('../partials/footer') %>

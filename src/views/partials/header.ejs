@@ -4,21 +4,159 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jaiswal's Hospital and Management System - <%= title %>
+    <title>Life Care Hospital and Management System - <%= title %>
     </title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font & Icons -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/notifications.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/utils.js" defer></script>
+
+    <script>
+        // Check for saved theme preference or use system preference
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+            document.documentElement.setAttribute('data-theme', 'light'); // Default to light
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+
+            const themeIcon = document.getElementById('theme-icon');
+            if (themeIcon) {
+                themeIcon.className = newTheme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+            }
+        }
+
+        // Set initial icon on DOM load
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            const themeIcon = document.getElementById('theme-icon');
+            if (themeIcon) {
+                themeIcon.className = currentTheme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+            }
+        });
+    </script>
 </head>
 
 <body>
-    <nav class="navbar">
-        <div class="nav-brand">Jaiswal's Hospital and Management System</div>
-        <div class="nav-links">
-            <a href="/dashboard">Dashboard</a>
-            <a href="/patients">Patients</a>
-            <a href="/doctors">Doctors</a>
-            <a href="/billing">Billing</a>
-            <a href="/logout" class="btn-logout">Logout</a>
-        </div>
-    </nav>
-    <main class="container">
+    <div class="app-wrapper">
+        <!-- Professional Sidebar -->
+        <aside class="sidebar">
+            <a href="/dashboard" class="sidebar-logo">
+                <i class="fas fa-hospital-user"></i>
+                <span>Life Care Hospital and Management System</span>
+            </a>
+
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="/dashboard" class="nav-link <%= title === 'Dashboard' || title === 'Hospital Command Center' ? 'active' : '' %>">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/patients" class="nav-link <%= title === 'Patients' ? 'active' : '' %>">
+                        <i class="fas fa-procedures"></i>
+                        <span>Patients Info</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/appointments" class="nav-link <%= title === 'Appointments' ? 'active' : '' %>">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Appointments</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/doctors" class="nav-link <%= title === 'Doctors' ? 'active' : '' %>">
+                        <i class="fas fa-user-md"></i>
+                        <span>Doctor Panel</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/ipd" class="nav-link <%= title.includes('IPD') || title.includes('Admissions') || title.includes('Wards') || title.includes('Admission') ? 'active' : '' %>">
+                        <i class="fas fa-bed"></i>
+                        <span>IPD & Wards</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/pharmacy/medicines" class="nav-link <%= title.includes('Medicine') || title.includes('Prescription') || title.includes('Pharmacy Insights') ? 'active' : '' %>">
+                        <i class="fas fa-pills"></i>
+                        <span>Pharmacy</span>
+                    </a>
+                </li>
+                <li class="nav-item" style="padding-left: 1.5rem; margin-top: -0.5rem; margin-bottom: 0.5rem;">
+                    <a href="/pharmacy/insights" class="nav-link" style="padding: 0.4rem 1rem; font-size: 0.8rem; border-left: 2px solid var(--border);">
+                        <i class="fas fa-chart-pie" style="font-size: 0.75rem;"></i>
+                        <span>Pharmacy Intelligence</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/lab" class="nav-link <%= title === 'Lab Diagnostics' ? 'active' : '' %>">
+                        <i class="fas fa-microscope"></i>
+                        <span>Lab Diagnostics</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/billing"
+                        class="nav-link <%= title === 'Billing' || title === 'View Bill' ? 'active' : '' %>">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Billing & Finance</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/instructions" class="nav-link <%= title === 'Instructions' ? 'active' : '' %>">
+                        <i class="fas fa-book-medical"></i>
+                        <span>Instructions</span>
+                    </a>
+                </li>
+
+
+            </ul>
+
+            <div class="sidebar-footer">
+                <a href="/logout" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Log Out</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-container">
+            <header class="topbar">
+                <div class="search-container" style="margin-right: auto; margin-left: 2rem;">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="search-input" class="search-input" placeholder="Search records instantly...">
+                </div>
+
+                <div class="user-profile">
+                    <div class="notifications" style="margin-right: 1.5rem; position: relative; cursor: pointer;">
+                        <i class="fas fa-bell" style="font-size: 1.25rem; color: var(--text-muted);"></i>
+                        <span style="position: absolute; top: -5px; right: -5px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; border: 2px solid var(--bg-card);"></span>
+                    </div>
+                    <div class="theme-toggle" onclick="toggleTheme()"
+                        style="cursor: pointer; margin-right: 15px; font-size: 1.25rem; color: var(--text-main); display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--bg-card); border: 1px solid var(--border); transition: var(--transition);"
+                        title="Toggle Theme">
+                        <i class="fas fa-moon" id="theme-icon"></i>
+                    </div>
+                    <div class="user-info text-right" style="text-align: right; margin-right: 15px;">
+                        <p style="font-weight: 700; font-size: 0.875rem; margin: 0;">Admin Portal</p>
+                        <p style="color: var(--text-light); font-size: 0.75rem; margin: 0;">Active Session</p>
+                    </div>
+                    <div class="user-avatar"><%= user ? user.username.substring(0,2).toUpperCase() : 'AD' %></div>
+                </div>
+            </header>
+
+            <main class="content-area animate-fade-in">

@@ -1,0 +1,127 @@
+<%- include('../partials/header', { title: title }) %>
+
+<div class="view-header slide-up" style="margin-bottom: 2.5rem;">
+    <h2><i class="fas fa-microchip" style="color: var(--primary); margin-right: 0.5rem;"></i> Pharmacy Intelligence</h2>
+    <p style="color: var(--text-muted);">Inventory valuation, expiry tracking, and restock analysis.</p>
+</div>
+
+<!-- Key Analytics Row -->
+<div class="stats-grid slide-up" style="margin-bottom: 2.5rem;">
+    <div class="stat-card" style="border-bottom: 4px solid var(--primary);">
+        <div class="card-header">
+            <div class="card-icon" style="background: var(--primary-light); color: var(--primary);">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <span class="badge primary">Valuation</span>
+        </div>
+        <div class="stat-content">
+            <h3>Inventory Value</h3>
+            <div class="stat-value">₹<%= totalValue %></div>
+        </div>
+    </div>
+
+    <div class="stat-card" style="border-bottom: 4px solid var(--secondary);">
+        <div class="card-header">
+            <div class="card-icon" style="background: var(--secondary-light); color: var(--secondary);">
+                <i class="fas fa-boxes"></i>
+            </div>
+            <span class="badge success">Total SKUs</span>
+        </div>
+        <div class="stat-content">
+            <h3>Unique Medicines</h3>
+            <div class="stat-value"><%= totalItems %></div>
+        </div>
+    </div>
+
+    <div class="stat-card" style="border-bottom: 4px solid var(--danger);">
+        <div class="card-header">
+            <div class="card-icon" style="background: rgba(244, 63, 94, 0.1); color: var(--danger);">
+                <i class="fas fa-hourglass-end"></i>
+            </div>
+            <span class="badge danger">Next 60 Days</span>
+        </div>
+        <div class="stat-content">
+            <h3>Expiring Soon</h3>
+            <div class="stat-value"><%= expiringSoon.length %></div>
+        </div>
+    </div>
+
+    <div class="stat-card" style="border-bottom: 4px solid var(--warning);">
+        <div class="card-header">
+            <div class="card-icon" style="background: rgba(251, 191, 36, 0.15); color: var(--accent-amber);">
+                <i class="fas fa-layer-group"></i>
+            </div>
+            <span class="badge warning">Action Required</span>
+        </div>
+        <div class="stat-content">
+            <h3>Low Stock Items</h3>
+            <div class="stat-value"><%= lowStock.length %></div>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;" class="slide-up">
+    <!-- Expiry Watchlist -->
+    <div class="glass-card">
+        <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem; color: var(--text-main); display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-calendar-times" style="color: var(--danger);"></i> Expiry Watchlist
+        </h3>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Expiry Date</th>
+                        <th>Stock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if(expiringSoon.length === 0) { %>
+                        <tr><td colspan="3" style="text-align: center; color: var(--text-muted);">No near-term expiries.</td></tr>
+                    <% } %>
+                    <% expiringSoon.forEach(med => { %>
+                        <tr>
+                            <td><strong><%= med.name %></strong></td>
+                            <td style="color: var(--danger); font-weight: 700;"><%= new Date(med.expiry_date).toLocaleDateString() %></td>
+                            <td><%= med.stock %></td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Low Stock Report -->
+    <div class="glass-card">
+        <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem; color: var(--text-main); display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-truck-loading" style="color: var(--warning);"></i> Restock Priority
+        </h3>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Current Stock</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if(lowStock.length === 0) { %>
+                        <tr><td colspan="3" style="text-align: center; color: var(--text-muted);">All stocks optimal.</td></tr>
+                    <% } %>
+                    <% lowStock.forEach(med => { %>
+                        <tr>
+                            <td><strong><%= med.name %></strong></td>
+                            <td><%= med.stock %> Units</td>
+                            <td>
+                                <span class="badge warning" style="font-size: 0.65rem;">Restock Soon</span>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

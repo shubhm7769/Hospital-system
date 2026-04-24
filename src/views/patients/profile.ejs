@@ -1,0 +1,237 @@
+<%- include('../partials/header', { title: title }) %>
+
+<div class="profile-container slide-up">
+    <!-- Patient Overview Header -->
+    <div class="glass-card" style="margin-bottom: 2rem; padding: 2.5rem; border-left: 6px solid var(--primary);">
+        <div style="display: flex; gap: 2.5rem; align-items: center; flex-wrap: wrap;">
+            <div class="user-avatar" style="width: 100px; height: 100px; font-size: 2.5rem; border-radius: 24px;">
+                <%= patient.name.split(' ').map(n => n[0]).join('') %>
+            </div>
+            <div style="flex: 1; min-width: 300px;">
+                <h2 style="font-size: 2.25rem; margin-bottom: 0.5rem; font-weight: 800;"><%= patient.name %></h2>
+                <div style="display: flex; gap: 1.5rem; color: var(--text-muted); font-weight: 600;">
+                    <span><i class="fas fa-id-card"></i> PID: #<%= patient.id.toString().padStart(4, '0') %></span>
+                    <span><i class="fas fa-user"></i> <%= patient.age %> Yrs, <%= patient.gender %></span>
+                    <span><i class="fas fa-phone"></i> <%= patient.contact %></span>
+                </div>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <a href="/patients/edit/<%= patient.id %>" class="btn btn-secondary"><i class="fas fa-edit"></i> Edit Info</a>
+                <button onclick="window.print()" class="btn btn-primary"><i class="fas fa-print"></i> Print Records</button>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+        <!-- Left Column: Medical History Timeline -->
+        <div class="history-column">
+            <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-history" style="color: var(--primary);"></i> Clinical Medical Timeline
+            </h3>
+            
+            <div class="timeline" style="position: relative; padding-left: 2rem; border-left: 2px solid var(--border);">
+                <!-- Combined Timeline Data -->
+                <% 
+                    const timelineItems = [
+                        ...patient.Admissions.map(a => ({ type: 'Admission', date: a.admission_date, data: a, icon: 'fa-bed', color: 'var(--accent-amber)' })),
+                        ...patient.Prescriptions.map(p => ({ type: 'Prescription', date: p.createdAt, data: p, icon: 'fa-prescription', color: 'var(--secondary)' })),
+                        ...patient.LabReports.map(l => ({ type: 'Lab Report', date: l.createdAt, data: l, icon: 'fa-vial', color: 'var(--accent-purple)' }))
+                    ].sort((a, b) => new Date(b.date) - new Date(a.date));
+                %>
+
+                <% if (timelineItems.length === 0) { %>
+                    <div class="glass-card" style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                        No medical history found for this patient.
+                    </div>
+                <% } %>
+
+                <% timelineItems.forEach(item => { %>
+                    <div class="timeline-item" style="margin-bottom: 2rem; position: relative; --item-color: <%= item.color %>;">
+                        <!-- Timeline Dot -->
+                        <div style="position: absolute; left: calc(-2rem - 9px); top: 5px; width: 16px; height: 16px; border-radius: 50%; background: var(--item-color); border: 3px solid var(--bg-card); box-shadow: 0 0 0 2px var(--item-color);"></div>
+                        
+                        <div class="glass-card" style="padding: 1.5rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                                <div>
+                                    <span class="badge" style="background: color-mix(in srgb, var(--item-color), transparent 90%); color: var(--item-color); margin-bottom: 0.5rem; display: inline-block;">
+                                        <i class="fas <%= item.icon %>"></i> <%= item.type %>
+                                    </span>
+                                    <p style="font-size: 0.8rem; color: var(--text-muted);"><%= new Date(item.date).toLocaleDateString() %> @ <%= new Date(item.date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) %></p>
+                                </div>
+                                <% if (item.type === 'Admission' && item.data.status === 'Admitted') { %>
+                                    <span class="badge danger">Active Admission</span>
+                                <% } %>
+                            </div>
+
+                            <% if (item.type === 'Admission') { %>
+                                <p><strong>Diagnosis:</strong> <%= item.data.initial_diagnosis %></p>
+                                <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;">Doctor: Dr. <%= item.data.Doctor ? item.data.Doctor.name : 'Unknown' %></p>
+                                <p style="font-size: 0.85rem; background: var(--bg-main); padding: 0.75rem; border-radius: 8px; margin-top: 10px;"><%= item.data.notes %></p>
+                            <% } else if (item.type === 'Prescription') { %>
+                                <div style="margin-top: 10px;">
+                                    <% item.data.PrescriptionItems.forEach(pi => { %>
+                                        <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed var(--border);">
+                                            <span><%= pi.Medicine.name %> (<%= pi.dosage %>)</span>
+                                            <span style="color: var(--text-muted); font-size: 0.85rem;"><%= pi.frequency %> - <%= pi.duration %> Days</span>
+                                        </div>
+                                    <% }) %>
+                                </div>
+                            <% } else if (item.type === 'Lab Report') { %>
+                                <p><strong>Test:</strong> <%= item.data.LabTest ? item.data.LabTest.name : 'N/A' %></p>
+                                <p><strong>Result:</strong> <span style="font-weight: 700; color: var(--primary);"><%= item.data.result_summary || 'Pending' %></span></p>
+                                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;">Status: <%= item.data.status %></p>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
+
+        <!-- Right Column: Vitals & Alerts -->
+        <div class="vitals-column">
+            <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-heartbeat" style="color: var(--danger);"></i> Physiological Monitoring
+            </h3>
+
+            <!-- Vitals Entry Form Popup Trigger -->
+            <div class="glass-card" style="padding: 1.5rem; margin-bottom: 2rem; border: 1px dashed var(--primary); cursor: pointer;" onclick="document.getElementById('vitalModal').style.display='flex'">
+                <div style="display: flex; align-items: center; gap: 1rem; color: var(--primary); font-weight: 700;">
+                    <i class="fas fa-plus-circle" style="font-size: 1.5rem;"></i>
+                    Record New Vitals
+                </div>
+            </div>
+
+            <!-- Vitals Trend Chart -->
+            <div class="glass-card" style="padding: 1.5rem; margin-bottom: 2rem; height: 300px;">
+                <h4 style="font-size: 0.9rem; margin-bottom: 1rem; color: var(--text-muted);">Pulse Trend (BPM)</h4>
+                <canvas id="vitalsChart"></canvas>
+            </div>
+
+            <!-- Recent Vitals Grid -->
+            <div class="glass-card" style="padding: 1.5rem;">
+                <h4 style="font-size: 0.9rem; margin-bottom: 1.5rem; font-weight: 700;">Latest Measurements</h4>
+                <% if (patient.Vitals && patient.Vitals.length > 0) { 
+                    const latest = patient.Vitals[0];
+                %>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div style="background: var(--bg-main); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 5px;">BP</p>
+                            <p style="font-weight: 800; font-size: 1.1rem;"><%= latest.blood_pressure || '--' %></p>
+                        </div>
+                        <div style="background: var(--bg-main); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 5px;">Pulse</p>
+                            <p style="font-weight: 800; font-size: 1.1rem; color: var(--danger);"><%= latest.pulse || '--' %> <span style="font-size: 0.7rem;">BPM</span></p>
+                        </div>
+                        <div style="background: var(--bg-main); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 5px;">SpO2</p>
+                            <p style="font-weight: 800; font-size: 1.1rem; color: var(--secondary);"><%= latest.spo2 || '--' %><span style="font-size: 0.7rem;">%</span></p>
+                        </div>
+                        <div style="background: var(--bg-main); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 5px;">Temp</p>
+                            <p style="font-weight: 800; font-size: 1.1rem; color: var(--warning);"><%= latest.temperature || '--' %><span style="font-size: 0.7rem;">°F</span></p>
+                        </div>
+                        <div style="background: var(--bg-main); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 5px;">Sugar</p>
+                            <p style="font-weight: 800; font-size: 1.1rem; color: var(--accent-amber);"><%= latest.sugar_level || '--' %><span style="font-size: 0.7rem;"> mg/dL</span></p>
+                        </div>
+                        <div style="background: var(--bg-main); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 5px;">Resp Rate</p>
+                            <p style="font-weight: 800; font-size: 1.1rem; color: var(--primary);"><%= latest.respiratory_rate || '--' %><span style="font-size: 0.7rem;"> /min</span></p>
+                        </div>
+                        <div style="background: var(--bg-main); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 5px;">Weight/Height</p>
+                            <p style="font-weight: 800; font-size: 0.9rem;"><%= latest.weight || '--' %>kg / <%= latest.height || '--' %>cm</p>
+                        </div>
+                    </div>
+                <% } else { %>
+                    <p style="text-align: center; color: var(--text-muted); font-size: 0.9rem;">No vitals recorded.</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Vitals Entry -->
+<div id="vitalModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div class="glass-card" style="width: 100%; max-width: 500px; padding: 2.5rem;">
+        <h3 style="margin-bottom: 1.5rem;">Record Vitals</h3>
+        <form action="/vitals/add" method="POST">
+            <input type="hidden" name="patient_id" value="<%= patient.id %>">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="form-group">
+                    <label class="form-label">BP (mmHg)</label>
+                    <input type="text" name="blood_pressure" placeholder="120/80" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Pulse (BPM)</label>
+                    <input type="number" name="pulse" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">SpO2 (%)</label>
+                    <input type="number" name="spo2" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Temp (°F)</label>
+                    <input type="number" step="0.1" name="temperature" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Sugar (mg/dL)</label>
+                    <input type="number" name="sugar_level" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Resp Rate (/min)</label>
+                    <input type="number" name="respiratory_rate" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Weight (kg)</label>
+                    <input type="number" step="0.1" name="weight" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Height (cm)</label>
+                    <input type="number" step="0.1" name="height" class="form-control">
+                </div>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Save Reading</button>
+                <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="document.getElementById('vitalModal').style.display='none'">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script id="vital-data" type="application/json">
+    <%- JSON.stringify((patient.Vitals || []).slice(0, 7).reverse()) %>
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const ctx = document.getElementById('vitalsChart').getContext('2d');
+        const vitalData = JSON.parse(document.getElementById('vital-data').textContent);
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: vitalData.map(v => new Date(v.recorded_at).toLocaleDateString()),
+                datasets: [{
+                    label: 'Pulse Rate',
+                    data: vitalData.map(v => v.pulse),
+                    borderColor: '#f72585',
+                    backgroundColor: 'rgba(247, 37, 133, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: false, grid: { display: false } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    });
+</script>
+
+<%- include('../partials/footer') %>

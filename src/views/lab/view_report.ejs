@@ -1,0 +1,149 @@
+<%- include('../partials/header', { title: 'Lab Report Details' }) %>
+
+<div class="view-header slide-up px-print-0">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%;">
+        <div>
+            <h2><i class="fas fa-file-medical" style="color: var(--primary);"></i> Diagnostic Report Details</h2>
+            <p class="text-muted">Finalized Laboratory Investigation Result.</p>
+        </div>
+        <div class="no-print">
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="fas fa-print"></i> Print Report
+            </button>
+            <a href="/lab/reports" class="btn btn-secondary">Back to Reports</a>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card slide-up report-container" style="background: white; color: #1a1a1a; padding: 3rem; border: 1px solid #ddd; max-width: 900px; margin: 0 auto; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+    
+    <!-- Report Header -->
+    <div class="report-header" style="display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 1.5rem; margin-bottom: 2rem;">
+        <div class="hospital-info">
+            <h1 style="font-family: 'Outfit', sans-serif; font-size: 1.8rem; font-weight: 800; margin-bottom: 0.2rem;">LIFE CARE HOSPITAL</h1>
+            <p style="font-size: 0.8rem; letter-spacing: 1px; color: #555;">PRECISION DIAGNOSTICS & CARE</p>
+            <div style="margin-top: 1rem; font-size: 0.8rem; line-height: 1.4;">
+                123 Healthcare Avenue, Medical City<br>
+                Phone: +91 1800-LIFE-CARE<br>
+                Email: lab@lifecare.hms
+            </div>
+        </div>
+        <div class="report-qr" style="text-align: right;">
+            <div style="width: 100px; height: 100px; background: #eee; margin-left: auto; display: flex; align-items: center; justify-content: center; border: 1px solid #ccc;">
+                <i class="fas fa-qrcode" style="font-size: 4rem; opacity: 0.2;"></i>
+            </div>
+            <p style="font-size: 0.7rem; margin-top: 0.5rem; font-weight: 700;">VERIFIED REPORT</p>
+        </div>
+    </div>
+
+    <!-- Patient & Info Grid -->
+    <div class="report-info-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem; background: #f9f9f9; padding: 1.5rem; border-radius: 8px;">
+        <div class="info-group">
+            <p style="font-size: 0.65rem; color: #888; text-transform: uppercase; font-weight: 800; margin-bottom: 0.3rem;">Patient Information</p>
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.3rem;"><%= report.Patient.full_name %></h3>
+            <p style="font-size: 0.85rem; color: #333;">Age/Sex: <%= report.Patient.age %> years / <%= report.Patient.gender %></p>
+            <p style="font-size: 0.85rem; color: #333;">Patient ID: #<%= report.patient_id %></p>
+        </div>
+        <div class="info-group">
+            <p style="font-size: 0.65rem; color: #888; text-transform: uppercase; font-weight: 800; margin-bottom: 0.3rem;">Report Meta</p>
+            <p style="font-size: 0.85rem; color: #333;"><span style="font-weight: 700;">Ref By:</span> Dr. <%= report.Doctor.full_name %></p>
+            <p style="font-size: 0.85rem; color: #333;"><span style="font-weight: 700;">Collected:</span> <%= report.sample_collected_at ? new Date(report.sample_collected_at).toLocaleString() : 'N/A' %></p>
+            <p style="font-size: 0.85rem; color: #333;"><span style="font-weight: 700;">Reported:</span> <%= report.reported_at ? new Date(report.reported_at).toLocaleString() : 'Pending' %></p>
+        </div>
+    </div>
+
+    <!-- Investigation Results -->
+    <div class="investigation-results">
+        <h2 style="font-family: 'Outfit', sans-serif; font-size: 1.25rem; font-weight: 800; border-bottom: 1px solid #000; padding-bottom: 0.5rem; margin-bottom: 1.5rem;">
+            <%= report.LabTest.category.toUpperCase() %> INVESTIGATION
+        </h2>
+
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 3rem;">
+            <thead>
+                <tr style="border-bottom: 2px solid #333;">
+                    <th style="text-align: left; padding: 1rem 0; font-size: 0.9rem;">TEST DESCRIPTION</th>
+                    <th style="text-align: left; padding: 1rem 0; font-size: 0.9rem;">OBSERVED VALUE</th>
+                    <th style="text-align: left; padding: 1rem 0; font-size: 0.9rem;">UNIT</th>
+                    <th style="text-align: left; padding: 1rem 0; font-size: 0.9rem;">REFERENCE RANGE</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 1.5rem 0; font-weight: 700; font-size: 1rem;">
+                        <%= report.LabTest.name %>
+                        <div style="font-weight: 400; font-size: 0.75rem; color: #666; margin-top: 4px;"><%= report.LabTest.description %></div>
+                    </td>
+                    <td style="padding: 1.5rem 0; font-size: 1.1rem; font-weight: 800; color: #000;">
+                        <%= report.result_summary %>
+                    </td>
+                    <td style="padding: 1.5rem 0; font-size: 0.9rem;"><%= report.LabTest.unit %></td>
+                    <td style="padding: 1.5rem 0; font-size: 0.9rem; font-style: italic;"><%= report.LabTest.normal_range %></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Findings / Details -->
+        <div class="report-findings" style="margin-bottom: 3rem;">
+            <p style="font-size: 0.75rem; color: #888; text-transform: uppercase; font-weight: 800; margin-bottom: 0.8rem;">Clinical Observations & Findings</p>
+            <div style="background: #fff; border: 1px solid #eee; padding: 1.5rem; min-height: 100px; font-size: 0.95rem; line-height: 1.6; color: #444; border-radius: 4px;">
+                <%= report.result_details || 'No additional findings reported.' %>
+            </div>
+        </div>
+
+        <% if (report.technician_remarks) { %>
+            <div class="tech-remarks" style="margin-bottom: 3rem; font-size: 0.85rem; color: #666;">
+                <p><span style="font-weight: 700; color: #000;">Technician Remarks:</span> <%= report.technician_remarks %></p>
+            </div>
+        <% } %>
+    </div>
+
+    <!-- Report Footer / Footer Signatures -->
+    <div class="report-signatures" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 5rem; border-top: 1px solid #eee; padding-top: 2rem;">
+        <div style="text-align: center;">
+            <div style="width: 150px; border-bottom: 1px solid #333; margin-bottom: 0.5rem; height: 40px;"></div>
+            <p style="font-size: 0.75rem; font-weight: 700;">Lab Technician</p>
+            <p style="font-size: 0.65rem; color: #888;">Diagnostic Dept.</p>
+        </div>
+        <div style="text-align: center; color: #888; font-size: 0.7rem;">
+            *** END OF REPORT ***<br>
+            Generated on <%= new Date().toLocaleString() %>
+        </div>
+        <div style="text-align: center;">
+            <div style="width: 150px; border-bottom: 1px solid #333; margin-bottom: 0.5rem; height: 40px; display: flex; align-items: center; justify-content: center;">
+                <span style="font-family: cursive; font-size: 1.2rem; transform: rotate(-5deg); color: #2563eb;">Dr. Path Scientist</span>
+            </div>
+            <p style="font-size: 0.75rem; font-weight: 700;">Pathologist In-Charge</p>
+            <p style="font-size: 0.65rem; color: #888;">MBBS, MD (Path)</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        header, aside, .no-print, .topbar {
+            display: none !important;
+        }
+        .main-container {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .content-area {
+            padding: 0 !important;
+        }
+        .app-wrapper {
+            display: block !important;
+        }
+        .report-container {
+            border: none !important;
+            box-shadow: none !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+            padding: 0 !important;
+        }
+        body {
+            background: white !important;
+        }
+    }
+</style>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,85 @@
+<%- include('../partials/header', { title: 'Appointments' }) %>
+
+<div class="view-header" style="flex-direction: row; justify-content: space-between; align-items: center;">
+    <div class="header-text">
+        <h2><i class="fas fa-calendar-check" style="color: var(--primary);"></i> Appointment Management</h2>
+        <p class="text-muted">Schedule and monitor patient-doctor consultations.</p>
+    </div>
+    <div class="header-actions">
+        <a href="/appointments/add" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Schedule New
+        </a>
+    </div>
+</div>
+
+<div class="glass-card">
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Date & Time</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (appointments.length === 0) { %>
+                    <tr><td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">No appointments scheduled.</td></tr>
+                <% } %>
+                <% appointments.forEach(app => { %>
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <div class="user-avatar" style="width: 32px; height: 32px; font-size: 0.7rem; background: var(--border-light); color: var(--text-main);">
+                                    <%= app.Patient ? app.Patient.name.charAt(0).toUpperCase() : '?' %>
+                                </div>
+                                <div>
+                                    <p style="font-weight: 600; margin: 0;"><%= app.Patient ? app.Patient.name : 'Unknown' %></p>
+                                    <p style="font-size: 0.7rem; color: var(--text-muted); margin: 0;">PID: #<%= app.patient_id %></p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span style="font-weight: 600;"><i class="fas fa-user-md" style="color: var(--secondary); margin-right: 5px;"></i> Dr. <%= app.Doctor ? app.Doctor.name : 'System' %></span>
+                        </td>
+                        <td>
+                            <%= new Date(app.appointment_date).toLocaleDateString() %> <span style="color: var(--text-muted); font-size: 0.8rem;">at <%= new Date(app.appointment_date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) %></span>
+                        </td>
+                        <td>
+                            <span class="badge <%= app.status.toLowerCase() %>">
+                                <%= app.status %>
+                            </span>
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+                                <% if (app.status === 'Scheduled') { %>
+                                    <form action="/appointments/status/<%= app.id %>" method="POST" style="display: inline;">
+                                        <input type="hidden" name="status" value="Completed">
+                                        <button type="submit" class="btn btn-primary btn-sm" style="background: var(--success);" title="Mark Completed">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    </form>
+                                    <form action="/appointments/status/<%= app.id %>" method="POST" style="display: inline;">
+                                        <input type="hidden" name="status" value="Cancelled">
+                                        <button type="submit" class="btn btn-secondary btn-sm" title="Cancel Appointment">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </form>
+                                <% } %>
+                                <form action="/appointments/delete/<%= app.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Delete appointment permanently?')">
+                                    <button type="submit" class="btn btn-sm" style="background: rgba(244, 63, 94, 0.1); color: var(--danger); border: 1px solid rgba(244, 63, 94, 0.2);">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

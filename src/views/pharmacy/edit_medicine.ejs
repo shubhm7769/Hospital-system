@@ -1,0 +1,53 @@
+<%- include('../partials/header', { title: 'Edit Medicine' }) %>
+
+<div class="view-header" style="margin-bottom: 2rem;">
+    <h2><i class="fas fa-edit" style="color: var(--primary); margin-right: 0.5rem;"></i> Edit Medicine</h2>
+    <p style="color: var(--text-muted);">Update details for <%= medicine.name %> in the pharmacy inventory.</p>
+</div>
+
+<div class="glass-card" style="max-width: 600px; margin: 0 auto; padding: 2rem;">
+    <form action="/pharmacy/medicines/edit/<%= medicine.id %>" method="POST" class="custom-form">
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-main);">Medicine Name</label>
+            <input type="text" name="name" required value="<%= medicine.name %>" class="form-control" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1);">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+            <div class="form-group">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-main);">Generic Name</label>
+                <input type="text" name="generic_name" value="<%= medicine.generic_name %>" class="form-control" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1);">
+            </div>
+            
+            <div class="form-group">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-main);">Manufacturer</label>
+                <input type="text" name="manufacturer" value="<%= medicine.manufacturer %>" class="form-control" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1);">
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+            <div class="form-group">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-main);">Stock Qty</label>
+                <input type="number" name="stock" required min="0" value="<%= medicine.stock %>" class="form-control" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1);">
+            </div>
+            
+            <div class="form-group">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-main);">Price (₹)</label>
+                <input type="number" name="price" step="0.01" required min="0" value="<%= medicine.price %>" class="form-control" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1);">
+            </div>
+
+            <div class="form-group">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-main);">Expiry Date</label>
+                <input type="date" name="expiry_date" required value="<%= medicine.expiry_date %>" class="form-control" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1);">
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">
+                <i class="fas fa-save"></i> Update Medicine
+            </button>
+            <a href="/pharmacy/medicines" class="btn btn-secondary" style="flex: 1; text-align: center;">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<%- include('../partials/footer') %>

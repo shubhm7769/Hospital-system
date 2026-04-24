@@ -1,0 +1,96 @@
+<%- include('../partials/header', { title: 'New Prescription' }) %>
+
+<div class="view-header" style="margin-bottom: 2rem;">
+    <h2><i class="fas fa-file-prescription" style="color: var(--primary); margin-right: 0.5rem;"></i> Create Prescription</h2>
+    <p style="color: var(--text-muted);">Prescribe medicines to a patient.</p>
+</div>
+
+<div class="glass-card" style="max-width: 800px; margin: 0 auto; padding: 2rem;">
+    <form action="/pharmacy/prescriptions/add" method="POST" class="custom-form">
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+            <div class="form-group">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-main);">Patient</label>
+                <select name="patient_id" required class="form-control" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1);">
+                    <% patients.forEach(p => { %>
+                        <option value="<%= p.id %>"><%= p.name %> (ID: <%= p.id %>)</option>
+                    <% }) %>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-main);">Doctor</label>
+                <select name="doctor_id" required class="form-control" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1);">
+                    <% doctors.forEach(d => { %>
+                        <option value="<%= d.id %>">Dr. <%= d.name %></option>
+                    <% }) %>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-main);">General Notes</label>
+            <textarea name="notes" rows="2" class="form-control" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1);"></textarea>
+        </div>
+
+        <div style="margin-top: 2rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(0,0,0,0.1);">
+            <h3 style="font-size: 1.1rem; color: var(--text-main);"><i class="fas fa-pills" style="color: var(--primary);"></i> Add Medicines</h3>
+        </div>
+
+        <div id="medicine-lines">
+            <!-- First Medicine Line -->
+            <div class="medicine-row" style="display: grid; grid-template-columns: 2fr 1fr 1fr 40px; gap: 1rem; align-items: end; margin-bottom: 1rem;">
+                <div>
+                    <label style="display: block; margin-bottom: 0.25rem; font-size: 0.85rem; color: var(--text-muted);">Medicine</label>
+                    <select name="medicine_ids[]" required class="form-control" style="width: 100%; padding: 0.6rem; border-radius: 6px; border: 1px solid rgba(0,0,0,0.1);">
+                        <option value="">-- Select Med --</option>
+                        <% medicines.forEach(m => { %>
+                            <option value="<%= m.id %>"><%= m.name %> (Stock: <%= m.stock %>)</option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 0.25rem; font-size: 0.85rem; color: var(--text-muted);">Dosage (e.g. 1-0-1)</label>
+                    <input type="text" name="dosages[]" placeholder="1-0-1" required class="form-control" style="width: 100%; padding: 0.6rem; border-radius: 6px; border: 1px solid rgba(0,0,0,0.1);">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 0.25rem; font-size: 0.85rem; color: var(--text-muted);">Qty</label>
+                    <input type="number" name="quantities[]" min="1" value="1" required class="form-control" style="width: 100%; padding: 0.6rem; border-radius: 6px; border: 1px solid rgba(0,0,0,0.1);">
+                </div>
+                <div>
+                    <button type="button" class="btn btn-secondary btn-sm" disabled style="padding: 0.6rem; width: 100%;"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+        </div>
+        
+        <button type="button" id="add-med-btn" class="btn btn-secondary btn-sm" style="margin-bottom: 2rem; background: #e2e8f0; color: var(--text-main);">
+            <i class="fas fa-plus"></i> Add Another Medicine
+        </button>
+
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">
+                <i class="fas fa-check"></i> Generate Prescription
+            </button>
+            <a href="/pharmacy/prescriptions" class="btn btn-secondary" style="flex: 1; text-align: center;">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.getElementById('add-med-btn').addEventListener('click', function() {
+        const row = document.querySelector('.medicine-row').cloneNode(true);
+        // Clear values
+        row.querySelector('select').value = '';
+        row.querySelectorAll('input').forEach(i => i.value = i.type === 'number' ? '1' : '');
+        // Enable delete button
+        const delBtn = row.querySelector('button');
+        delBtn.disabled = false;
+        delBtn.style.background = '#fef2f2';
+        delBtn.style.color = '#ef4444';
+        delBtn.addEventListener('click', function() { this.closest('.medicine-row').remove(); });
+        
+        document.getElementById('medicine-lines').appendChild(row);
+    });
+</script>
+
+<%- include('../partials/footer') %>

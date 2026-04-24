@@ -1,0 +1,44 @@
+<%- include('../partials/header', { title: 'Schedule Appointment' }) %>
+
+<div class="view-header">
+    <h2><i class="fas fa-calendar-plus" style="color: var(--primary);"></i> Schedule Consultation</h2>
+    <p class="text-muted">Book a new appointment slot for a patient.</p>
+</div>
+
+<div class="glass-card" style="max-width: 600px; margin: 0 auto; padding: 2.5rem;">
+    <form action="/appointments/add" method="POST">
+        <div class="form-group">
+            <label class="form-label">Select Patient</label>
+            <select name="patient_id" class="form-control" required>
+                <option value="">-- Choose Patient --</option>
+                <% patients.forEach(p => { %>
+                    <option value="<%= p.id %>"><%= p.name %> (ID: <%= p.id %>)</option>
+                <% }) %>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Assign Doctor</label>
+            <select name="doctor_id" class="form-control" required>
+                <option value="">-- Select Physician --</option>
+                <% doctors.forEach(d => { %>
+                    <option value="<%= d.id %>">Dr. <%= d.name %></option>
+                <% }) %>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Appointment Date & Time</label>
+            <input type="datetime-local" name="appointment_date" class="form-control" required>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">
+                <i class="fas fa-clock"></i> Confirm Schedule
+            </button>
+            <a href="/appointments" class="btn btn-secondary" style="flex: 1; text-align: center;">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<%- include('../partials/footer') %>

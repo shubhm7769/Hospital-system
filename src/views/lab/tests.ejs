@@ -1,0 +1,100 @@
+<%- include('../partials/header', { title: 'Lab Tests Catalog' }) %>
+
+<div class="view-header slide-up" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div class="header-text">
+        <h2 style="font-size: 1.25rem; color: var(--text-main); margin-bottom: 0.25rem;">Lab Tests Catalog</h2>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Manage hospital diagnostic tests and pricing investigation catalog.</p>
+    </div>
+    <div class="header-actions" style="display: flex; gap: 1rem;">
+        <a href="/lab" class="btn btn-secondary">
+            <i class="fas fa-chart-pie"></i> Lab Dashboard
+        </a>
+        <a href="/lab/tests/add" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Lab Test
+        </a>
+    </div>
+</div>
+
+<!-- Search & Filters -->
+<div class="glass-card slide-up" style="margin-bottom: 2rem; padding: 1.5rem;">
+    <form action="/lab/tests" method="GET" style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 1rem; align-items: flex-end;">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" style="font-size: 0.75rem;">Search Test Name</label>
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" name="search" class="search-input" placeholder="e.g. CBC, Lipid Profile..." value="<%= query.search || '' %>">
+            </div>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" style="font-size: 0.75rem;">Category</label>
+            <select name="category" class="form-control">
+                <option value="">All Categories</option>
+                <option value="Hematology" <%= query.category === 'Hematology' ? 'selected' : '' %>>Hematology</option>
+                <option value="Biochemistry" <%= query.category === 'Biochemistry' ? 'selected' : '' %>>Biochemistry</option>
+                <option value="Immunology" <%= query.category === 'Immunology' ? 'selected' : '' %>>Immunology</option>
+                <option value="Radiology" <%= query.category === 'Radiology' ? 'selected' : '' %>>Radiology</option>
+                <option value="Hormones" <%= query.category === 'Hormones' ? 'selected' : '' %>>Hormones</option>
+                <option value="Clinical Pathology" <%= query.category === 'Clinical Pathology' ? 'selected' : '' %>>Clinical Pathology</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="height: 42px;">Filter Results</button>
+    </form>
+</div>
+
+<div class="glass-card slide-up" style="animation-delay: 0.1s;">
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Test Name</th>
+                    <th>Category</th>
+                    <th>Reference Range</th>
+                    <th>Price</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% tests.forEach(test => { %>
+                <tr>
+                    <td>
+                        <div style="font-weight: 700; color: var(--text-main);"><%= test.name %></div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); max-width: 250px; overflow: hidden; text-overflow: ellipsis;" title="<%= test.description %>">
+                            <%= test.description || 'No description' %>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge" style="background: var(--primary-light); color: var(--primary); font-size: 0.7rem;">
+                            <%= test.category %>
+                        </span>
+                    </td>
+                    <td>
+                        <div style="font-weight: 600; color: var(--text-main);"><%= test.normal_range || 'N/A' %></div>
+                        <div style="font-size: 0.7rem; color: var(--text-light);"><%= test.unit || 'No unit' %></div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 800; color: var(--accent-purple);">₹<%= parseFloat(test.price).toFixed(2) %></div>
+                    </td>
+                    <td style="text-align: right;">
+                        <form action="/lab/tests/delete/<%= test.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Delete this test from catalog? This will also remove associated reports.');">
+                            <button type="submit" class="btn btn-sm btn-secondary" style="color: var(--danger); border-color: rgba(239, 68, 68, 0.2);">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <% }) %>
+                <% if(tests.length === 0) { %>
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 4rem;">
+                            <i class="fas fa-search" style="font-size: 2rem; color: var(--border); margin-bottom: 1rem; display: block;"></i>
+                            <p style="color: var(--text-light);">No diagnostic tests matching your criteria.</p>
+                            <a href="/lab/tests" style="color: var(--primary); font-size: 0.85rem; font-weight: 600;">Clear Filters</a>
+                        </td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

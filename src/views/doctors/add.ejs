@@ -1,22 +1,83 @@
-<%- include('../partials/header', { title: 'Add Doctor' }) %>
+<%- include('../partials/header', { title: 'Doctor Registration' }) %>
 
-    <div class="glass-card animate-fade-in" style="max-width: 600px; margin: 2rem auto;">
-        <h2>Add New Doctor</h2>
+<link rel="stylesheet" href="/bubble.css">
+
+<div class="bubble-container">
+    <div class="bubble-card bubble-animate-float">
+        <div class="bubble-card-header">
+            <a href="/doctors" class="btn-bubble-secondary"
+                style="position: absolute; left: 1.5rem; top: 1.5rem; padding: 0.75rem 1.25rem; border-radius: 1.5rem; font-size: 0.9rem;">
+                <i class="fas fa-chevron-left"></i> Back
+            </a>
+            <div class="header-icon" style="background: var(--bubble-secondary); width: 90px; height: 90px; border-radius: 2.25rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2.75rem; color: white; box-shadow: 0 15px 30px rgba(46, 196, 182, 0.4);">
+                <i class="fas fa-user-md"></i>
+            </div>
+            <h2>Doctor Onboarding</h2>
+            <p>Add a new medical professional to the hospital's distinguished panel</p>
+        </div>
+
         <form action="/doctors/add" method="POST">
-            <div class="form-group">
-                <label>Name</label>
-                <input type="text" name="name" required>
+            <div class="bubble-form-grid">
+                <!-- Professional Profile Section -->
+                <div class="bubble-form-group full-width" style="margin-bottom: 0.5rem; border-bottom: 1px solid var(--bubble-input-border); padding-bottom: 1rem;">
+                    <h3 style="color: var(--bubble-text); font-size: 1.2rem; display: flex; align-items: center; gap: 0.75rem;">
+                        <i class="fas fa-id-badge" style="color: var(--accent-purple);"></i> Professional Profile
+                    </h3>
+                </div>
+
+                <div class="bubble-form-group full-width">
+                    <label class="bubble-label">Full Name of Doctor</label>
+                    <div class="bubble-input-wrapper">
+                        <i class="fas fa-user-tie"></i>
+                        <input type="text" name="name" class="bubble-input" required placeholder="Dr. Vikram Malhotra">
+                    </div>
+                </div>
+
+                <div class="bubble-form-group">
+                    <label class="bubble-label">Specialization / Expertise</label>
+                    <div class="bubble-input-wrapper">
+                        <i class="fas fa-stethoscope"></i>
+                        <input type="text" name="specialization" class="bubble-input" required
+                            placeholder="e.g. Senior Cardiologist">
+                    </div>
+                </div>
+
+                <div class="bubble-form-group">
+                    <label class="bubble-label">Direct Contact Number</label>
+                    <div class="bubble-input-wrapper">
+                        <i class="fas fa-phone-alt"></i>
+                        <input type="text" name="phone" class="bubble-input" placeholder="+91 XXXXX XXXXX">
+                    </div>
+                </div>
+
+                <!-- Schedule Section -->
+                <div class="bubble-form-group full-width" style="margin-top: 1rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--bubble-input-border); padding-bottom: 1rem;">
+                    <h3 style="color: var(--bubble-text); font-size: 1.2rem; display: flex; align-items: center; gap: 0.75rem;">
+                        <i class="fas fa-clock" style="color: var(--accent-amber);"></i> Availability & Schedule
+                    </h3>
+                </div>
+
+                <div class="bubble-form-group full-width">
+                    <label class="bubble-label">Hospital Availability Hours</label>
+                    <div class="bubble-input-wrapper">
+                        <i class="fas fa-calendar-alt" style="top: 1.25rem;"></i>
+                        <textarea name="availability" class="bubble-input"
+                            placeholder="e.g. Mon-Fri: 10:00 AM - 04:00 PM | Sat: 11:00 AM - 01:00 PM" rows="3"
+                            style="min-height: 100px; resize: none;"></textarea>
+                    </div>
+                </div>
             </div>
-            <div class="form-group">
-                <label>Specialization</label>
-                <input type="text" name="specialization">
+
+            <div class="bubble-actions">
+                <button type="reset" class="btn-bubble-secondary">
+                    <i class="fas fa-broom"></i> Clear Form
+                </button>
+                <button type="submit" class="btn-bubble-primary" style="background: var(--bubble-secondary);">
+                    <i class="fas fa-save"></i> Register Doctor
+                </button>
             </div>
-            <div class="form-group">
-                <label>Availability (Schedule)</label>
-                <textarea name="availability" placeholder="e.g. Mon-Fri 9AM-5PM"></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary btn-block">Add Doctor</button>
         </form>
     </div>
+</div>
 
-    <%- include('../partials/footer') %>
+<%- include('../partials/footer') %>

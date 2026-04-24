@@ -1,0 +1,90 @@
+<%- include('../partials/header', { title: 'IPD Admissions' }) %>
+
+<div class="view-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div class="header-text">
+        <h2 style="font-size: 1.25rem; color: var(--text-main); margin-bottom: 0.25rem;">IPD Admissions</h2>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Manage In-Patient Department admissions and discharges.</p>
+    </div>
+    <div class="header-actions" style="display: flex; gap: 1rem;">
+        <a href="/ipd/wards" class="btn btn-secondary">
+            <i class="fas fa-bed"></i> View Wards
+        </a>
+        <a href="/ipd/add" class="btn btn-primary">
+            <i class="fas fa-plus"></i> New Admission
+        </a>
+    </div>
+</div>
+
+<div class="glass-card">
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Adm ID</th>
+                    <th>Patient Name</th>
+                    <th>Bed / Room</th>
+                    <th>Attending Doctor</th>
+                    <th>Admit Date</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% admissions.forEach(adm => { %>
+                <tr>
+                    <td>
+                        <span style="font-weight: 700; color: var(--primary);">#<%= adm.id %></span>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div class="user-avatar" style="width: 32px; height: 32px; font-size: 0.7rem;">
+                                <%= adm.Patient ? adm.Patient.name.charAt(0) : '?' %>
+                            </div>
+                            <a href="/patients/profile/<%= adm.patient_id %>" style="text-decoration: none; color: inherit;">
+                                <span style="font-weight: 600;" class="hover-primary">
+                                    <%= adm.Patient ? adm.Patient.name : 'Unknown' %>
+                                </span>
+                            </a>
+                        </div>
+                    </td>
+                    <td>
+                        <span style="font-weight: 600;">Bed <%= adm.Bed ? adm.Bed.bed_number : 'N/A' %></span>
+                    </td>
+                    <td>
+                        Dr. <%= adm.Doctor ? adm.Doctor.name : 'N/A' %>
+                    </td>
+                    <td>
+                        <%= new Date(adm.admission_date).toLocaleDateString() %>
+                    </td>
+                    <td>
+                        <% if(adm.status === 'Admitted') { %>
+                            <span class="status-badge status-active" style="background: #ecfdf5; color: #10b981; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600;"><i class="fas fa-hospital-user"></i> Admitted</span>
+                        <% } else { %>
+                            <span class="status-badge" style="background: #f1f5f9; color: #64748b; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600;"><i class="fas fa-check-circle"></i> Discharged</span>
+                        <% } %>
+                    </td>
+                    <td style="text-align: right;">
+                        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+                            <a href="/ipd/report/<%= adm.id %>" class="btn btn-secondary btn-sm" title="Print Discharge Summary">
+                                <i class="fas fa-file-alt"></i> Report
+                            </a>
+                            <% if(adm.status === 'Admitted') { %>
+                            <a href="/ipd/discharge/<%= adm.id %>" class="btn btn-sm" style="background: #fef2f2; color: var(--danger);">
+                                <i class="fas fa-door-open"></i> Discharge
+                            </a>
+                            <% } %>
+                        </div>
+                    </td>
+                </tr>
+                <% }) %>
+                <% if(admissions.length === 0) { %>
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2rem;">No admissions found.</td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

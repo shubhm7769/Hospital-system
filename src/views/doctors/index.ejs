@@ -1,44 +1,64 @@
 <%- include('../partials/header', { title: 'Doctors' }) %>
 
-    <div class="page-header animate-fade-in">
-        <h1>Doctor Management</h1>
-        <a href="/doctors/add" class="btn btn-primary">Add New Doctor</a>
+    <div class="view-header"
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div class="header-text">
+            <h2 style="font-size: 1.25rem; color: var(--text-main); margin-bottom: 0.25rem;">Doctor Panel</h2>
+            <p style="color: var(--text-muted); font-size: 0.875rem;">Manage hospital medical staff and their
+                specializations.</p>
+        </div>
+        <div class="header-actions">
+            <a href="/doctors/add" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Register Doctor
+            </a>
+        </div>
     </div>
 
-    <div class="glass-card mt-2">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Specialization</th>
-                    <th>Availability</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <% doctors.forEach(doctor=> { %>
-                    <tr>
-                        <td>
-                            <%= doctor.id %>
-                        </td>
-                        <td>
-                            <%= doctor.name %>
-                        </td>
-                        <td>
-                            <%= doctor.specialization %>
-                        </td>
-                        <td>
-                            <%= doctor.availability %>
-                        </td>
-                        <td>
-                            <a href="/doctors/delete/<%= doctor.id %>" class="btn-link text-danger"
-                                onclick="return confirm('Are you sure?')">Delete</a>
-                        </td>
-                    </tr>
-                    <% }) %>
-            </tbody>
-        </table>
+    <div class="doctors-grid slide-up" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+        <% doctors.forEach(doctor=> { %>
+            <div class="glass-card doctor-card" style="padding: 2rem; border-top: 5px solid var(--primary); transition: var(--transition);">
+                <div style="display: flex; gap: 1.5rem; margin-bottom: 2rem;">
+                    <div class="user-avatar" style="width: 70px; height: 70px; font-size: 1.75rem; border-radius: 18px; background: var(--gradient-primary); border: 2px solid white; box-shadow: var(--shadow-md);">
+                        <%= doctor.name.split(' ').map(n => n[0]).join('') %>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-main);"><%= doctor.name %></h3>
+                        <p style="color: var(--primary); font-weight: 700; font-size: 0.9rem; margin-top: 2px;"><%= doctor.specialization %></p>
+                        <span class="badge success" style="margin-top: 8px; font-size: 0.7rem;">
+                            <i class="fas fa-circle" style="font-size: 0.5rem; margin-right: 5px;"></i> On Duty
+                        </span>
+                    </div>
+                </div>
+
+                <div style="background: var(--bg-main); padding: 1.25rem; border-radius: var(--radius-md); margin-bottom: 2rem;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 0.9rem;">
+                        <i class="fas fa-calendar-alt" style="color: var(--text-muted); width: 16px;"></i>
+                        <span style="font-weight: 600;"><%= doctor.availability || 'Schedule: Mon-Sat' %></span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px; font-size: 0.9rem;">
+                        <i class="fas fa-id-badge" style="color: var(--text-muted); width: 16px;"></i>
+                        <span style="color: var(--text-muted);">Consultant ID: #<%= doctor.id.toString().padStart(4, '0') %></span>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 0.75rem;">
+                    <a href="mailto:doctor@hospital.com" class="btn btn-secondary" style="flex: 1; justify-content: center; font-size: 0.8rem;">
+                        <i class="fas fa-envelope"></i> Email
+                    </a>
+                    <a href="/doctors/delete/<%= doctor.id %>" class="btn" style="background: #fef2f2; color: var(--danger); width: 45px; justify-content: center;" onclick="return confirm('Remove doctor?')">
+                        <i class="fas fa-trash-alt"></i>
+                    </a>
+                </div>
+            </div>
+        <% }) %>
     </div>
+
+    <% if(doctors.length === 0) { %>
+        <div class="glass-card slide-up" style="padding: 4rem; text-align: center;">
+            <i class="fas fa-user-md-slash" style="font-size: 3rem; color: var(--text-light); margin-bottom: 1.5rem;"></i>
+            <h3>No Doctors Registered</h3>
+            <p style="color: var(--text-muted); margin-top: 0.5rem;">Begin by registering your first medical staff member.</p>
+        </div>
+    <% } %>
 
     <%- include('../partials/footer') %>

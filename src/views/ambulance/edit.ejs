@@ -1,0 +1,269 @@
+<style>
+    .premium-edit-container {
+        padding: 2.5rem 0;
+        background: #000;
+        min-height: 100vh;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    .form-card {
+        background: #0a0a0a;
+        border: 1px solid #1a1a1a;
+        border-radius: 28px;
+        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8);
+        overflow: hidden;
+        position: relative;
+    }
+
+    .card-header-premium {
+        background: linear-gradient(180deg, #111 0%, #0a0a0a 100%);
+        padding: 3rem;
+        border-bottom: 1px solid #1a1a1a;
+    }
+
+    .header-icon {
+        width: 70px;
+        height: 70px;
+        background: #fb8500;
+        color: #000;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        box-shadow: 0 0 30px rgba(251, 133, 0, 0.2);
+    }
+
+    .section-title {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        color: #4361ee;
+        font-weight: 900;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .section-title::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: #1a1a1a;
+    }
+
+    .form-label {
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: #888;
+        margin-bottom: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .form-control, .form-select {
+        background: #111 !important;
+        border: 1px solid #222 !important;
+        color: #fff !important;
+        padding: 1rem 1.2rem;
+        border-radius: 14px;
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+
+    .form-control:focus, .form-select:focus {
+        background: #151515 !important;
+        border-color: #4361ee !important;
+        box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.2) !important;
+    }
+
+    .facilities-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1.2rem;
+        background: #050505;
+        padding: 2.5rem;
+        border-radius: 24px;
+        border: 1px solid #111;
+    }
+
+    .facility-checkbox {
+        background: #111;
+        padding: 1rem 1.2rem;
+        border-radius: 14px;
+        border: 1px solid #1a1a1a;
+        display: flex;
+        align-items: center;
+    }
+
+    .facility-checkbox:hover {
+        background: #1a1a1a;
+        border-color: #333;
+    }
+
+    .form-check-input {
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .form-check-input:checked {
+        background-color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .status-badge {
+        font-weight: 900;
+        padding: 0.8rem 1.8rem;
+        border-radius: 14px;
+        font-size: 0.8rem;
+        letter-spacing: 1.5px;
+    }
+
+    .badge-available { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
+    .badge-on-duty { background: rgba(245, 158, 11, 0.1); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.2); }
+    .badge-maintenance { background: rgba(244, 63, 94, 0.1); color: #f43f5e; border: 1px solid rgba(244, 63, 94, 0.2); }
+
+    .btn-update {
+        background: var(--gradient-primary);
+        border: none;
+        padding: 1rem 3rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+        box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+    }
+</style>
+
+<div class="premium-edit-container container">
+    <div class="row justify-content-center">
+        <div class="col-xl-9 col-lg-11">
+            <div class="form-card">
+                <div class="card-header-premium">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-4">
+                            <div class="header-icon">
+                                <i class="fas fa-truck-medical"></i>
+                            </div>
+                            <div>
+                                <h2 style="font-size: 1.8rem; font-weight: 800; color: #fff; margin: 0;">Fleet Management</h2>
+                                <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Modifying Logistics for <span style="color: var(--primary); font-weight: 700;"><%= ambulance.vehicle_number %></span></p>
+                            </div>
+                        </div>
+                        <div class="badge status-badge badge-<%= ambulance.status.toLowerCase().replace(' ', '-') %>">
+                            <%= ambulance.status %>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <form action="/ambulance/edit/<%= ambulance.id %>" method="POST">
+                        <div class="row g-4">
+                            <!-- Operational Hub -->
+                            <div class="col-12">
+                                <h4 class="section-title"><i class="fas fa-satellite-dish"></i> Operational Status Hub</h4>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Current Deployment Status</label>
+                                <select name="status" class="form-select">
+                                    <option value="Available" <%= ambulance.status === 'Available' ? 'selected' : '' %>>AVAILABLE / READY</option>
+                                    <option value="On Duty" <%= ambulance.status === 'On Duty' ? 'selected' : '' %>>ON DUTY / DISPATCHED</option>
+                                    <option value="Maintenance" <%= ambulance.status === 'Maintenance' ? 'selected' : '' %>>UNDER MAINTENANCE</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Last Transmission Location</label>
+                                <div class="input-group">
+                                    <span class="input-group-text" style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.08); color: var(--primary);"><i class="fas fa-map-marker-alt"></i></span>
+                                    <input type="text" name="last_location" class="form-control" value="<%= ambulance.last_location %>" placeholder="Enter current coordinates or location">
+                                </div>
+                            </div>
+
+                            <!-- Vehicle Specs -->
+                            <div class="col-12 mt-5">
+                                <h4 class="section-title"><i class="fas fa-car-side"></i> Vehicle Specifications</h4>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Unit Registration ID</label>
+                                <input type="text" name="vehicle_number" class="form-control" value="<%= ambulance.vehicle_number %>" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Classification</label>
+                                <select name="ambulance_type" class="form-select">
+                                    <option value="Basic" <%= ambulance.ambulance_type === 'Basic' ? 'selected' : '' %>>Basic Life Support (BLS)</option>
+                                    <option value="ALS" <%= ambulance.ambulance_type === 'ALS' ? 'selected' : '' %>>Advanced Life Support (ALS)</option>
+                                    <option value="Cardiac Specialist" <%= ambulance.ambulance_type === 'Cardiac Specialist' ? 'selected' : '' %>>Cardiac Specialist ICU</option>
+                                    <option value="Air Ambulance" <%= ambulance.ambulance_type === 'Air Ambulance' ? 'selected' : '' %>>Critical Care Air Transport</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label">Vehicle Make & Model</label>
+                                <input type="text" name="model" class="form-control" value="<%= ambulance.model %>" placeholder="e.g. Mercedes-Benz Sprinter 2024">
+                            </div>
+
+                            <!-- Personnel -->
+                            <div class="col-12 mt-5">
+                                <h4 class="section-title"><i class="fas fa-user-shield"></i> Deployment Personnel</h4>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Primary Driver</label>
+                                <input type="text" name="driver_name" class="form-control" value="<%= ambulance.driver_name %>">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Emergency Contact</label>
+                                <input type="text" name="driver_contact" class="form-control" value="<%= ambulance.driver_contact %>">
+                            </div>
+
+                            <!-- Arsenal -->
+                            <div class="col-12 mt-5">
+                                <h4 class="section-title"><i class="fas fa-briefcase-medical"></i> Clinical Arsenal</h4>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="facilities-grid">
+                                    <% ['Oxygen Cylinder', 'Ventilator', 'ECG Monitor', 'Defibrillator', 'Nebulizer', 'Suction Machine', 'Stretcher', 'ICU Setup', 'Emergency Medicines', 'First Aid Kit'].forEach(facility => { %>
+                                        <div class="form-check facility-checkbox">
+                                            <input class="form-check-input" type="checkbox" name="facilities" value="<%= facility %>" id="fac_<%= facility.replace(/\s/g, '_') %>" <%= (ambulance.facilities && ambulance.facilities.includes(facility)) ? 'checked' : '' %>>
+                                            <label class="form-check-label ms-2" for="fac_<%= facility.replace(/\s/g, '_') %>" style="color: #fff; font-size: 0.85rem; font-weight: 600;">
+                                                <%= facility %>
+                                            </label>
+                                        </div>
+                                    <% }) %>
+                                </div>
+                            </div>
+
+                            <div class="col-12 mt-5 pt-3">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="d-flex gap-3">
+                                        <button type="submit" class="btn btn-primary btn-lg btn-update">
+                                            <i class="fas fa-save me-2"></i> Sync Changes
+                                        </button>
+                                        <a href="/ambulance" class="btn btn-secondary btn-lg px-4" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff;">
+                                            Discard
+                                        </a>
+                                    </div>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">
+                                        <i class="fas fa-lock me-1"></i> Data encrypted at rest
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Force Pure Black Theme
+    document.documentElement.setAttribute('data-theme', 'dark');
+</script>
+
+<%- include('../partials/footer') %>

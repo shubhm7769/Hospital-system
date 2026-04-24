@@ -1,0 +1,139 @@
+<%- include('partials/header', { title: 'Instructions' }) %>
+
+    <div class="instructions-container">
+        <div class="header-section" style="margin-bottom: 3rem; text-align: left;">
+            <h2 style="font-size: 2rem; color: var(--text-main); font-weight: 800;">Hospital Guidelines & Instructions
+            </h2>
+            <p style="color: var(--text-muted); font-size: 1.1rem; margin-top: 0.5rem;">Standard operating procedures
+                and patient care guidelines.</p>
+        </div>
+
+        <div class="instructions-grid"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem;">
+
+            <!-- Instruction Card 1 -->
+            <div class="glass-card instruction-card" style="padding: 2rem; border-left: 5px solid var(--primary);">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div
+                        style="width: 50px; height: 50px; background: var(--primary-light); color: var(--primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <h3 style="font-size: 1.25rem;">Patient Intake Protocol</h3>
+                </div>
+                <ul style="list-style: none; padding: 0; color: var(--text-muted); line-height: 1.8;">
+                    <li style="margin-bottom: 0.75rem;"><i class="fas fa-check-circle"
+                            style="color: var(--secondary); margin-right: 10px;"></i> Verify patient ID and insurance
+                        details immediately.</li>
+                    <li style="margin-bottom: 0.75rem;"><i class="fas fa-check-circle"
+                            style="color: var(--secondary); margin-right: 10px;"></i> Collect vitals (Temp, BP, Pulse)
+                        before doctor assignment.</li>
+                    <li style="margin-bottom: 0.75rem;"><i class="fas fa-check-circle"
+                            style="color: var(--secondary); margin-right: 10px;"></i> Update medical history for new
+                        patients in the portal.</li>
+                </ul>
+            </div>
+
+            <!-- Instruction Card 2 -->
+            <div class="glass-card instruction-card" style="padding: 2rem; border-left: 5px solid var(--secondary);">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div
+                        style="width: 50px; height: 50px; background: var(--secondary-light); color: var(--secondary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                        <i class="fas fa-file-medical-alt"></i>
+                    </div>
+                    <h3 style="font-size: 1.25rem;">Medical Records Management</h3>
+                </div>
+                <ul style="list-style: none; padding: 0; color: var(--text-muted); line-height: 1.8;">
+                    <li style="margin-bottom: 0.75rem;"><i class="fas fa-check-circle"
+                            style="color: var(--secondary); margin-right: 10px;"></i> Ensure all prescriptions are
+                        digitally logged.</li>
+                    <li style="margin-bottom: 0.75rem;"><i class="fas fa-check-circle"
+                            style="color: var(--secondary); margin-right: 10px;"></i> Maintain confidentiality of
+                        patient reports.</li>
+                    <li style="margin-bottom: 0.75rem;"><i class="fas fa-check-circle"
+                            style="color: var(--secondary); margin-right: 10px;"></i> Archive records after 5 years
+                        according to policy.</li>
+                </ul>
+            </div>
+
+            <!-- Instruction Card 3 -->
+            <div class="glass-card instruction-card" style="padding: 2rem; border-left: 5px solid var(--warning);">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div
+                        style="width: 50px; height: 50px; background: #fffbeb; color: var(--warning); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                        <i class="fas fa-hand-holding-medical"></i>
+                    </div>
+                    <h3 style="font-size: 1.25rem;">Daily Facility Maintenance</h3>
+                </div>
+                <ul style="list-style: none; padding: 0; color: var(--text-muted); line-height: 1.8;">
+                    <li style="margin-bottom: 0.75rem;"><i class="fas fa-check-circle"
+                            style="color: var(--secondary); margin-right: 10px;"></i> Sterilize surgical equipment every
+                        12 hours.</li>
+                    <li style="margin-bottom: 0.75rem;"><i class="fas fa-check-circle"
+                            style="color: var(--secondary); margin-right: 10px;"></i> Check inventory for emergency
+                        medicines at 9 AM.</li>
+                    <li style="margin-bottom: 0.75rem;"><i class="fas fa-check-circle"
+                            style="color: var(--secondary); margin-right: 10px;"></i> Waste disposal must follow
+                        biomedical protocols.</li>
+                </ul>
+            </div>
+
+            <!-- Instruction Card 4 -->
+            <div class="glass-card instruction-card" style="padding: 2rem; border-left: 5px solid var(--danger);">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div
+                        style="width: 50px; height: 50px; background: #fef2f2; color: var(--danger); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                        <i class="fas fa-ambulance"></i>
+                    </div>
+                    <h3 style="font-size: 1.25rem;">Emergency Response</h3>
+                </div>
+                <ul style="list-style: none; padding: 0; color: var(--text-muted); line-height: 1.8;">
+                    <li style="margin-bottom: 0.75rem;"><i class="fas fa-check-circle"
+                            style="color: var(--secondary); margin-right: 10px;"></i> Code Blue response time should be
+                        under 3 mins.</li>
+                    <li style="margin-bottom: 0.75rem;"><i class="fas fa-check-circle"
+                            style="color: var(--secondary); margin-right: 10px;"></i> Keep the ambulance bay clear at
+                        all times.</li>
+                    <li style="margin-bottom: 0.75rem;"><i class="fas fa-check-circle"
+                            style="color: var(--secondary); margin-right: 10px;"></i> Update emergency contact list
+                        weekly.</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- Quick Tips Section -->
+        <div class="glass-card"
+            style="margin-top: 3rem; padding: 2.5rem; background: linear-gradient(to right, var(--primary), var(--accent)); color: white;">
+            <div style="display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 300px;">
+                    <h3 style="font-size: 1.5rem; margin-bottom: 1rem; color: white;">Need help with the system?</h3>
+                    <p style="opacity: 0.9; font-size: 1rem; line-height: 1.6;">For any technical issues with the
+                        Hospital Management Portal, please contact the IT support desk or refer to the system manual in
+                        the admin settings.</p>
+                </div>
+                <a href="mailto:support@lifecarehospital.com" class="btn btn-secondary"
+                    style="background: white; color: var(--primary); font-weight: bold; padding: 1rem 2rem;">
+                    Contact Support
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .instruction-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .instruction-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .instruction-card h3 {
+            color: var(--text-main);
+            font-weight: 700;
+            margin: 0;
+        }
+    </style>
+
+    <%- include('partials/footer') %>

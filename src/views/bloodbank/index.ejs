@@ -1,0 +1,53 @@
+<%- include('../partials/header', { title: 'Blood Bank Inventory' }) %>
+
+<div class="view-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
+    <div class="header-text">
+        <h2 style="font-size: 1.5rem; color: var(--text-main); margin-bottom: 0.25rem;">Blood Bank Management</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Real-time inventory tracking for all major blood groups.</p>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+    <% inventory.forEach(group => { %>
+        <% const borderTopColor = (group.units < 5) ? 'var(--danger)' : 'var(--primary)'; %>
+        <%- `<div class="glass-card slide-up" style="position: relative; overflow: hidden; border-top: 4px solid ${borderTopColor};">` %>
+            <% if (group.units < 5) { %>
+                <div style="position: absolute; top: 10px; right: 10px; background: var(--danger); color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.65rem; font-weight: 700;">LOW STOCK</div>
+            <% } %>
+            
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                <div style="width: 50px; height: 50px; background: rgba(244, 63, 94, 0.1); border: 2px solid #f43f5e; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #f43f5e; font-weight: 800; font-size: 1.2rem;">
+                    <%= group.blood_group %>
+                </div>
+                <div>
+                    <h3 style="font-size: 1.1rem; color: var(--text-main); margin: 0;"><%= group.units %> Units</h3>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">Last Updated: <%= new Date(group.last_updated).toLocaleString() %></p>
+                </div>
+            </div>
+
+            <!-- Visual Inventory Level -->
+            <div style="height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; margin-bottom: 1.5rem; overflow: hidden;">
+                <% 
+                   const pct = Math.min(100, (group.units / 20) * 100) + "%";
+                   const bg = group.units < 5 ? "var(--danger)" : "linear-gradient(90deg, #4361ee, #00f3ff)";
+                   const shadow = group.units < 5 ? "rgba(244,63,94,0.5)" : "rgba(0, 243, 255, 0.5)";
+                %>
+                <%- `<div style="width: ${pct}; height: 100%; background: ${bg}; box-shadow: 0 0 10px ${shadow};"></div>` %>
+            </div>
+
+            <!-- Quick Manage -->
+            <form action="/bloodbank/update" method="POST" style="display: flex; gap: 0.5rem; align-items: center;">
+                <input type="hidden" name="blood_group" value="<%= group.blood_group %>">
+                <input type="number" name="units" value="1" min="1" style="flex: 1; padding: 0.4rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-main); font-size: 0.85rem;">
+                <button type="submit" name="action" value="add" class="btn btn-sm btn-primary" style="padding: 0.4rem 0.6rem;" title="Add Stock">
+                    <i class="fas fa-plus"></i>
+                </button>
+                <button type="submit" name="action" value="remove" class="btn btn-sm" style="padding: 0.4rem 0.6rem; background: rgba(244, 63, 94, 0.1); color: var(--danger);" title="Issue (Remove) Stock">
+                    <i class="fas fa-minus"></i>
+                </button>
+            </form>
+        </div>
+    <% }) %>
+</div>
+
+<%- include('../partials/footer') %>

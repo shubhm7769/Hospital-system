@@ -1,0 +1,465 @@
+<%- include('../partials/header', { title: 'Lab Diagnostics' }) %>
+
+<style>
+    .lab-tab-bar {
+        display: flex;
+        gap: 0;
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 6px;
+        margin-bottom: 2rem;
+        border: 1px solid var(--border);
+        width: fit-content;
+    }
+    .lab-tab-btn {
+        padding: 0.65rem 1.5rem;
+        border: none;
+        background: transparent;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        cursor: pointer;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s;
+    }
+    .lab-tab-btn:hover { color: var(--primary); background: var(--primary-light); }
+    .lab-tab-btn.active { 
+        background: var(--primary); 
+        color: white; 
+        box-shadow: 0 4px 12px rgba(59,130,246,0.3);
+    }
+    .lab-panel { display: none; }
+    .lab-panel.active { display: block; }
+
+    /* Stats cards */
+    .lab-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-bottom: 2rem; }
+    .lab-stat { 
+        background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px;
+        padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 1rem;
+    }
+    .lab-stat-icon { 
+        width: 48px; height: 48px; border-radius: 12px; display: flex; 
+        align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;
+    }
+    .lab-stat-val { font-size: 1.75rem; font-weight: 800; color: var(--text-main); line-height: 1; }
+    .lab-stat-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Modal */
+    .lab-modal-backdrop {
+        display: none; position: fixed; inset: 0;
+        background: rgba(0,0,0,0.5); z-index: 1000;
+        align-items: center; justify-content: center;
+    }
+    .lab-modal-backdrop.open { display: flex; }
+    .lab-modal {
+        background: var(--card-bg); border: 1px solid var(--border);
+        border-radius: 20px; width: 100%; max-width: 560px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.2); overflow: hidden;
+        animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(20px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+    .lab-modal-head {
+        background: var(--gradient-dark); padding: 1.25rem 1.5rem;
+        display: flex; justify-content: space-between; align-items: center; color: white;
+    }
+    .lab-modal-head h4 { margin: 0; font-size: 1rem; }
+    .lab-modal-body { padding: 1.5rem; }
+    .lab-modal-close { background: none; border: none; color: white; font-size: 1.25rem; cursor: pointer; }
+
+    .mini-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .span2 { grid-column: span 2; }
+
+    /* Table action column */
+    .action-cell { display: flex; gap: 0.4rem; justify-content: flex-end; align-items: center; }
+</style>
+
+<!-- Page Header -->
+<div class="view-header slide-up" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <div>
+        <h2 style="font-size: 1.25rem; color: var(--text-main); margin-bottom: 0.25rem;">
+            <i class="fas fa-microscope" style="color: var(--primary);"></i> Lab Diagnostics
+        </h2>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">All laboratory operations in one place.</p>
+    </div>
+</div>
+
+<!-- Tab Navigation -->
+<div class="lab-tab-bar slide-up">
+    <a href="/lab?tab=overview" class="lab-tab-btn <%= tab === 'overview' ? 'active' : '' %>">
+        <i class="fas fa-chart-bar"></i> Overview
+    </a>
+    <a href="/lab?tab=tests" class="lab-tab-btn <%= tab === 'tests' ? 'active' : '' %>">
+        <i class="fas fa-flask"></i> Test Catalog
+    </a>
+    <a href="/lab?tab=reports" class="lab-tab-btn <%= tab === 'reports' ? 'active' : '' %>">
+        <i class="fas fa-file-medical"></i> Diagnostic Reports
+    </a>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 1: OVERVIEW                                              -->
+<!-- ============================================================ -->
+<div class="lab-panel <%= tab === 'overview' ? 'active' : '' %>">
+    <!-- Stats Grid -->
+    <div class="lab-stats">
+        <div class="lab-stat">
+            <div class="lab-stat-icon" style="background: var(--primary-light); color: var(--primary);">
+                <i class="fas fa-vials"></i>
+            </div>
+            <div>
+                <div class="lab-stat-val"><%= stats.totalTests %></div>
+                <div class="lab-stat-label">Total Tests in Catalog</div>
+            </div>
+        </div>
+        <div class="lab-stat">
+            <div class="lab-stat-icon" style="background: rgba(251,191,36,0.15); color: #d97706;">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div>
+                <div class="lab-stat-val"><%= stats.pendingReports %></div>
+                <div class="lab-stat-label">Pending Reports</div>
+            </div>
+        </div>
+        <div class="lab-stat">
+            <div class="lab-stat-icon" style="background: rgba(16,185,129,0.12); color: #10b981;">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div>
+                <div class="lab-stat-val"><%= stats.completedReports %></div>
+                <div class="lab-stat-label">Completed Reports</div>
+            </div>
+        </div>
+        <div class="lab-stat">
+            <div class="lab-stat-icon" style="background: rgba(139,92,246,0.12); color: #8b5cf6;">
+                <i class="fas fa-file-medical-alt"></i>
+            </div>
+            <div>
+                <div class="lab-stat-val"><%= stats.totalReports %></div>
+                <div class="lab-stat-label">Total Reports</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Reports Table -->
+    <div class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <h3 style="font-weight: 700; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px;">Recent Activity</h3>
+            <a href="/lab?tab=reports" class="btn btn-sm btn-primary">View All</a>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead><tr>
+                    <th>Patient</th>
+                    <th>Test</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr></thead>
+                <tbody>
+                    <% if(reports.length === 0) { %>
+                        <tr><td colspan="4" style="text-align:center; padding:3rem; color: var(--text-light);">
+                            <i class="fas fa-folder-open" style="font-size:2rem; display:block; margin-bottom:0.5rem;"></i>No reports yet.
+                        </td></tr>
+                    <% } %>
+                    <% reports.slice(0,6).forEach(r => { %>
+                    <tr>
+                        <td><span style="font-weight:600;"><%= r.Patient ? r.Patient.name : '—' %></span></td>
+                        <td><%= r.LabTest ? r.LabTest.name : '—' %></td>
+                        <td style="font-size:0.8rem; color:var(--text-muted);"><%= new Date(r.createdAt).toLocaleDateString('en-IN') %></td>
+                        <td>
+                            <% if(r.status === 'Completed') { %>
+                                <span class="badge success"><i class="fas fa-check-circle"></i> Completed</span>
+                            <% } else { %>
+                                <span class="badge warning"><i class="fas fa-clock"></i> Pending</span>
+                            <% } %>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 2: TEST CATALOG                                          -->
+<!-- ============================================================ -->
+<div class="lab-panel <%= tab === 'tests' ? 'active' : '' %>">
+    <div class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <h3 style="font-weight: 700; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                <i class="fas fa-flask" style="color: var(--primary);"></i> Test Catalog 
+                <span class="badge primary" style="font-size: 0.7rem; margin-left: 6px;"><%= tests.length %> tests</span>
+            </h3>
+            <button onclick="document.getElementById('addTestModal').classList.add('open')" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus"></i> Add Test
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table class="data-table">
+                <thead><tr>
+                    <th>#</th>
+                    <th>Test Name</th>
+                    <th>Description</th>
+                    <th>Price</th>
+                    <th style="text-align:right;">Action</th>
+                </tr></thead>
+                <tbody>
+                    <% if(tests.length === 0) { %>
+                        <tr><td colspan="5" style="text-align:center; padding:3rem; color: var(--text-light);">
+                            <i class="fas fa-flask" style="font-size:2rem; display:block; margin-bottom:0.5rem;"></i>No tests in catalog. Add a test to get started.
+                        </td></tr>
+                    <% } %>
+                    <% tests.forEach((t, i) => { %>
+                    <tr>
+                        <td style="color: var(--text-muted); font-size: 0.8rem;"><%= i+1 %></td>
+                        <td><span style="font-weight: 700; color: var(--text-main);"><%= t.name %></span></td>
+                        <td style="max-width: 280px; color: var(--text-muted); font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="<%= t.description || '' %>">
+                            <%= t.description || '—' %>
+                        </td>
+                        <td><span style="font-weight: 700; color: var(--primary);">₹<%= parseFloat(t.price).toFixed(2) %></span></td>
+                        <td class="action-cell">
+                            <form action="/lab/tests/delete/<%= t.id %>" method="POST" onsubmit="return confirm('Delete <%= t.name %> from catalog?');">
+                                <button type="submit" class="btn btn-sm btn-secondary" style="color: var(--danger);" title="Delete">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 3: DIAGNOSTIC REPORTS                                    -->
+<!-- ============================================================ -->
+<div class="lab-panel <%= tab === 'reports' ? 'active' : '' %>">
+    <div class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <h3 style="font-weight: 700; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                <i class="fas fa-file-medical" style="color: var(--primary);"></i> Reports
+                <span class="badge primary" style="font-size: 0.7rem; margin-left: 6px;"><%= reports.length %> total</span>
+            </h3>
+            <button onclick="document.getElementById('addReportModal').classList.add('open')" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus"></i> New Report
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table class="data-table">
+                <thead><tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Test</th>
+                    <th>Result</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Action</th>
+                </tr></thead>
+                <tbody>
+                    <% if(reports.length === 0) { %>
+                        <tr><td colspan="8" style="text-align:center; padding:3rem; color: var(--text-light);">
+                            <i class="fas fa-folder-open" style="font-size:2rem; display:block; margin-bottom:0.5rem;"></i>No reports found.
+                        </td></tr>
+                    <% } %>
+                    <% reports.forEach(r => { %>
+                    <tr>
+                        <td><span style="font-weight:700; color:var(--primary);">#<%= r.id %></span></td>
+                        <td><span style="font-weight:600;"><%= r.Patient ? r.Patient.name : '—' %></span></td>
+                        <td style="font-size:0.85rem; color:var(--text-muted);">Dr. <%= r.Doctor ? r.Doctor.name : '—' %></td>
+                        <td style="font-size:0.85rem;"><%= r.LabTest ? r.LabTest.name : '—' %></td>
+                        <td style="font-size:0.85rem; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="<%= r.result_summary || '' %>">
+                            <%= r.result_summary || '<span style="color:var(--text-light);">Pending</span>' %>
+                        </td>
+                        <td style="font-size:0.8rem; color:var(--text-muted);"><%= new Date(r.createdAt).toLocaleDateString('en-IN') %></td>
+                        <td>
+                            <% if(r.status === 'Completed') { %>
+                                <span class="badge success"><i class="fas fa-check-circle"></i> Completed</span>
+                            <% } else { %>
+                                <span class="badge warning"><i class="fas fa-clock"></i> Pending</span>
+                            <% } %>
+                        </td>
+                        <td class="action-cell">
+                            <% if(r.status === 'Pending') { %>
+                            <button 
+                                onclick="openUpdateModal(this.dataset.id, this.dataset.summary, this.dataset.details)"
+                                data-id="<%= r.id %>"
+                                data-summary="<%= r.result_summary || '' %>"
+                                data-details="<%= r.result_details || '' %>"
+                                class="btn btn-sm btn-primary" title="Update Result">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <% } %>
+                            <form action="/lab/reports/delete/<%= r.id %>" method="POST" onsubmit="return confirm('Delete this report?');" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-secondary" style="color: var(--danger);" title="Delete">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL: Add Test                                              -->
+<!-- ============================================================ -->
+<div id="addTestModal" class="lab-modal-backdrop" onclick="if(event.target===this) this.classList.remove('open')">
+    <div class="lab-modal">
+        <div class="lab-modal-head">
+            <h4><i class="fas fa-flask"></i> Add New Lab Test</h4>
+            <button class="lab-modal-close" onclick="document.getElementById('addTestModal').classList.remove('open')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="lab-modal-body">
+            <form action="/lab/tests/add" method="POST">
+                <div class="mini-form-grid">
+                    <div class="form-group span2">
+                        <label class="form-label">Test Name *</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Complete Blood Count (CBC)" required>
+                    </div>
+                    <div class="form-group span2">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="2" placeholder="Brief description of the test..."></textarea>
+                    </div>
+                    <div class="form-group span2">
+                        <label class="form-label">Price (₹) *</label>
+                        <input type="number" name="price" class="form-control" placeholder="0.00" step="0.01" min="0" required>
+                    </div>
+                </div>
+                <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('addTestModal').classList.remove('open')">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Add Test</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL: Add Report                                            -->
+<!-- ============================================================ -->
+<div id="addReportModal" class="lab-modal-backdrop" onclick="if(event.target===this) this.classList.remove('open')">
+    <div class="lab-modal">
+        <div class="lab-modal-head">
+            <h4><i class="fas fa-file-medical"></i> New Diagnostic Report</h4>
+            <button class="lab-modal-close" onclick="document.getElementById('addReportModal').classList.remove('open')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="lab-modal-body">
+            <form action="/lab/reports/add" method="POST">
+                <div class="mini-form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Patient *</label>
+                        <select name="patient_id" class="form-control" required>
+                            <option value="" disabled selected>Select Patient...</option>
+                            <% patients.forEach(p => { %>
+                                <option value="<%= p.id %>"><%= p.name %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Referring Doctor *</label>
+                        <select name="doctor_id" class="form-control" required>
+                            <option value="" disabled selected>Select Doctor...</option>
+                            <% doctors.forEach(d => { %>
+                                <option value="<%= d.id %>">Dr. <%= d.name %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="form-group span2">
+                        <label class="form-label">Test *</label>
+                        <select name="test_id" class="form-control" required>
+                            <option value="" disabled selected>Select Test...</option>
+                            <% tests.forEach(t => { %>
+                                <option value="<%= t.id %>"><%= t.name %> — ₹<%= parseFloat(t.price).toFixed(0) %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="form-group span2">
+                        <label class="form-label">Result Summary <span style="color:var(--text-light); font-weight:400;">(optional)</span></label>
+                        <input type="text" name="result_summary" class="form-control" placeholder="e.g. 14.5 g/dL (Normal)">
+                    </div>
+                    <div class="form-group span2">
+                        <label class="form-label">Details / Remarks</label>
+                        <textarea name="result_details" class="form-control" rows="2" placeholder="Any additional observations..."></textarea>
+                    </div>
+                    <div class="form-group span2">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-control">
+                            <option value="Pending">Pending</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('addReportModal').classList.remove('open')">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL: Update Report Result                                  -->
+<!-- ============================================================ -->
+<div id="updateReportModal" class="lab-modal-backdrop" onclick="if(event.target===this) this.classList.remove('open')">
+    <div class="lab-modal">
+        <div class="lab-modal-head">
+            <h4><i class="fas fa-edit"></i> Update Report Result</h4>
+            <button class="lab-modal-close" onclick="document.getElementById('updateReportModal').classList.remove('open')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="lab-modal-body">
+            <form id="updateReportForm" action="" method="POST">
+                <div class="mini-form-grid">
+                    <div class="form-group span2">
+                        <label class="form-label">Result Summary *</label>
+                        <input type="text" id="updateSummary" name="result_summary" class="form-control" placeholder="e.g. 14.5 g/dL (Normal)" required>
+                    </div>
+                    <div class="form-group span2">
+                        <label class="form-label">Detailed Observations</label>
+                        <textarea id="updateDetails" name="result_details" class="form-control" rows="3" placeholder="Detailed test findings..."></textarea>
+                    </div>
+                    <div class="form-group span2">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-control">
+                            <option value="Pending">Pending</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('updateReportModal').classList.remove('open')">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Result</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openUpdateModal(id, summary, details) {
+        document.getElementById('updateReportForm').action = '/lab/reports/update/' + id;
+        document.getElementById('updateSummary').value = summary;
+        document.getElementById('updateDetails').value = details;
+        document.getElementById('updateReportModal').classList.add('open');
+    }
+</script>
+
+<%- include('../partials/footer') %>

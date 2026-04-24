@@ -1,37 +1,88 @@
 <%- include('../partials/header', { title: 'Edit Patient' }) %>
 
-    <div class="glass-card animate-fade-in" style="max-width: 600px; margin: 2rem auto;">
-        <h2>Edit Patient</h2>
+    <div class="view-header" style="margin-bottom: 2rem;">
+        <a href="/patients" class="btn btn-secondary btn-sm" style="margin-bottom: 1rem;">
+            <i class="fas fa-arrow-left"></i> Back to Directory
+        </a>
+        <h2 style="font-size: 1.5rem; color: var(--text-main);">Update Patient Details</h2>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Modify existing medical or contact information for
+            this patient.</p>
+    </div>
+
+    <div class="glass-card" style="max-width: 800px; padding: 3rem;">
         <form action="/patients/edit/<%= patient.id %>" method="POST">
-            <div class="form-group">
-                <label>Name</label>
-                <input type="text" name="name" value="<%= patient.name %>" required>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <!-- Personal Info -->
+                <div class="form-group" style="grid-column: span 2; margin-bottom: 1rem;">
+                    <label
+                        style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-muted);">Patient
+                        Full Name</label>
+                    <div style="position: relative;">
+                        <i class="fas fa-user"
+                            style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-light);"></i>
+                        <input type="text" name="name" required value="<%= patient.name %>"
+                            style="padding-left: 2.75rem;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label
+                        style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-muted);">Age</label>
+                    <input type="number" name="age" value="<%= patient.age %>">
+                </div>
+
+                <div class="form-group">
+                    <label
+                        style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-muted);">Gender</label>
+                    <select name="gender">
+                        <option value="Male" <%=patient.gender==='Male' ? 'selected' : '' %>>Male</option>
+                        <option value="Female" <%=patient.gender==='Female' ? 'selected' : '' %>>Female</option>
+                        <option value="Other" <%=patient.gender==='Other' ? 'selected' : '' %>>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label
+                        style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-muted);">Contact
+                        Phone</label>
+                    <div style="position: relative;">
+                        <i class="fas fa-phone-alt"
+                            style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-light);"></i>
+                        <input type="text" name="contact" value="<%= patient.contact %>" style="padding-left: 2.75rem;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label
+                        style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-muted);">Initial
+                        Disease Category</label>
+                    <div style="position: relative;">
+                        <i class="fas fa-notes-medical"
+                            style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-light);"></i>
+                        <input type="text" name="disease" value="<%= patient.disease %>" style="padding-left: 2.75rem;">
+                    </div>
+                </div>
+
+                <div class="form-group" style="grid-column: span 2; margin-bottom: 2rem;">
+                    <label
+                        style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-muted);">Medical
+                        History Summary</label>
+                    <div style="position: relative;">
+                        <i class="fas fa-history"
+                            style="position: absolute; left: 1rem; top: 1.125rem; color: var(--text-light);"></i>
+                        <textarea name="medical_history"
+                            style="padding-left: 2.75rem; height: 100px; resize: none;"><%= patient.medical_history %></textarea>
+                    </div>
+                </div>
             </div>
-            <div class="form-group">
-                <label>Age</label>
-                <input type="number" name="age" value="<%= patient.age %>">
+
+            <div
+                style="display: flex; justify-content: flex-end; gap: 1rem; border-top: 1px solid var(--border-light); padding-top: 2rem;">
+                <a href="/patients" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary" style="padding: 0.875rem 2.5rem;">
+                    <i class="fas fa-save" style="margin-right: 8px;"></i> Update Record
+                </button>
             </div>
-            <div class="form-group">
-                <label>Gender</label>
-                <select name="gender">
-                    <option value="Male" <%=patient.gender==='Male' ? 'selected' : '' %>>Male</option>
-                    <option value="Female" <%=patient.gender==='Female' ? 'selected' : '' %>>Female</option>
-                    <option value="Other" <%=patient.gender==='Other' ? 'selected' : '' %>>Other</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Contact</label>
-                <input type="text" name="contact" value="<%= patient.contact %>">
-            </div>
-            <div class="form-group">
-                <label>Disease</label>
-                <input type="text" name="disease" value="<%= patient.disease %>">
-            </div>
-            <div class="form-group">
-                <label>Medical History</label>
-                <textarea name="medical_history"><%= patient.medical_history %></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary btn-block">Update Patient</button>
         </form>
     </div>
 

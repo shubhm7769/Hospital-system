@@ -7,7 +7,10 @@ const { isAuthenticated, isAdmin } = require('../middleware/auth');
 router.get('/', isAuthenticated, async (req, res) => {
     try {
         const doctors = await Doctor.findAll();
-        res.render('doctors/index', { doctors });
+        res.render('doctors/index', { 
+            doctors,
+            user: req.session.user
+        });
     } catch (err) {
         console.error(err);
         res.status(500).send('Server Error');
@@ -16,7 +19,9 @@ router.get('/', isAuthenticated, async (req, res) => {
 
 // Add Doctor Page
 router.get('/add', isAuthenticated, isAdmin, (req, res) => {
-    res.render('doctors/add');
+    res.render('doctors/add', { 
+        user: req.session.user
+    });
 });
 
 // Create Doctor

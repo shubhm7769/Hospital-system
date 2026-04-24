@@ -1,0 +1,195 @@
+<%- include('../partials/header') %>
+
+<div class="container-fluid mb-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-10">
+            <div class="card form-card">
+                <div class="card-glass-overlay"></div>
+                <div class="card-header-premium">
+                    <div class="d-flex align-items-center">
+                        <div class="header-icon">
+                            <i class="fas fa-truck-medical"></i>
+                        </div>
+                        <div>
+                            <h2 class="mb-0">Register New Ambulance</h2>
+                            <p class="text-muted mb-0">Add vehicle details and onboard facilities</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <form action="/ambulance/add" method="POST">
+                        <div class="row g-4">
+                            <!-- Vehicle Section -->
+                            <div class="col-12">
+                                <h4 class="section-title"><i class="fas fa-car me-2"></i> Vehicle Information</h4>
+                                <hr class="mt-2 mb-4">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Vehicle Registration Number*</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+                                    <input type="text" name="vehicle_number" class="form-control" placeholder="e.g. MH-12-AB-1234" required>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Ambulance Type</label>
+                                <select name="ambulance_type" class="form-select">
+                                    <option value="Basic">Basic Life Support (BLS)</option>
+                                    <option value="ALS">Advanced Life Support (ALS)</option>
+                                    <option value="Cardiac Specialist">Cardiac Specialist Ambulance</option>
+                                    <option value="Air Ambulance">Air Ambulance</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Make & Model</label>
+                                <input type="text" name="model" class="form-control" placeholder="e.g. Force Traveller">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Current Location / Station</label>
+                                <input type="text" name="last_location" class="form-control" value="Main Hospital Lobby">
+                            </div>
+
+                            <!-- Driver Section -->
+                            <div class="col-12 mt-5">
+                                <h4 class="section-title"><i class="fas fa-user-tie me-2"></i> Driver Details</h4>
+                                <hr class="mt-2 mb-4">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Driver Name</label>
+                                <input type="text" name="driver_name" class="form-control" placeholder="Full name">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Driver Contact Number</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                    <input type="text" name="driver_contact" class="form-control" placeholder="+91 1234567890">
+                                </div>
+                            </div>
+
+                            <!-- Facilities Section -->
+                            <div class="col-12 mt-5">
+                                <h4 class="section-title"><i class="fas fa-kit-medical me-2"></i> Onboard Facilities</h4>
+                                <p class="text-muted small">Check all equipment available in this vehicle</p>
+                                <hr class="mt-2 mb-4">
+                            </div>
+
+                            <div class="col-12">
+                                <div class="facilities-grid">
+                                    <% ['Oxygen Cylinder', 'Ventilator', 'ECG Monitor', 'Defibrillator', 'Nebulizer', 'Suction Machine', 'Stretcher', 'ICU Setup', 'Emergency Medicines', 'First Aid Kit'].forEach(facility => { %>
+                                        <div class="form-check facility-checkbox">
+                                            <input class="form-check-input" type="checkbox" name="facilities" value="<%= facility %>" id="fac_<%= facility.replace(/\s/g, '_') %>">
+                                            <label class="form-check-label" for="fac_<%= facility.replace(/\s/g, '_') %>">
+                                                <%= facility %>
+                                            </label>
+                                        </div>
+                                    <% }) %>
+                                </div>
+                            </div>
+
+                            <div class="col-12 mt-5">
+                                <div class="d-flex gap-3">
+                                    <button type="submit" class="btn btn-primary btn-lg px-5">
+                                        <i class="fas fa-save me-2"></i> Register Ambulance
+                                    </button>
+                                    <a href="/ambulance" class="btn btn-outline-secondary btn-lg px-4">Cancel</a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 1.5rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+    }
+
+    .card-header-premium {
+        padding: 2rem 5rem 1.5rem 5rem;
+        border-bottom: 1px solid var(--border);
+        background: rgba(var(--primary-rgb), 0.02);
+    }
+
+    .header-icon {
+        width: 60px;
+        height: 60px;
+        background: var(--primary);
+        color: white;
+        border-radius: 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        margin-right: 1.5rem;
+        box-shadow: 0 5px 15px rgba(var(--primary-rgb), 0.3);
+    }
+
+    .section-title {
+        color: var(--text-main);
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--text-main);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control, .form-select {
+        padding: 0.75rem 1rem;
+        border-radius: 0.75rem;
+        border-color: var(--border);
+        background: var(--bg-main);
+    }
+
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.1);
+    }
+
+    .facilities-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 1rem;
+        background: var(--bg-main);
+        padding: 1.5rem;
+        border-radius: 1rem;
+        border: 1px solid var(--border);
+    }
+
+    .facility-checkbox {
+        padding: 0.5rem;
+        transition: transform 0.2s ease;
+    }
+
+    .facility-checkbox:hover {
+        transform: translateX(5px);
+    }
+
+    .input-group-text {
+        border-radius: 0.75rem 0 0 0.75rem;
+        background: var(--bg-card);
+        border-color: var(--border);
+        color: var(--text-muted);
+    }
+</style>
+
+<%- include('../partials/footer') %>

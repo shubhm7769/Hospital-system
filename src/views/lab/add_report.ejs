@@ -1,0 +1,80 @@
+<%- include('../partials/header', { title: 'Generate Lab Report' }) %>
+
+<div class="view-header slide-up">
+    <div style="display: flex; align-items: center; gap: 1rem;">
+        <a href="/lab/reports" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i></a>
+        <h2><i class="fas fa-file-medical-alt" style="color: var(--primary);"></i> Request New Diagnostic Investigation</h2>
+    </div>
+    <p class="text-muted">Initiate a laboratory test request for a patient.</p>
+</div>
+
+<div class="glass-card slide-up" style="max-width: 700px; margin: 0 auto; animation-delay: 0.1s; padding: 2.5rem;">
+    <form action="/lab/reports/add" method="POST">
+        <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            
+            <div class="form-group" style="grid-column: span 2;">
+                <label class="form-label">Patient Subject</label>
+                <div class="search-container" style="max-width: 100%;">
+                    <i class="fas fa-user-injured search-icon"></i>
+                    <select name="patient_id" required class="form-control" style="padding-left: 3rem;">
+                        <option value="" disabled selected>Select Patient...</option>
+                        <% patients.forEach(p => { %>
+                            <option value="<%= p.id %>"><%= p.full_name %> (ID: <%= p.id %>)</option>
+                        <% }) %>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Referring Physician</label>
+                <div class="search-container" style="max-width: 100%;">
+                    <i class="fas fa-user-md search-icon"></i>
+                    <select name="doctor_id" required class="form-control" style="padding-left: 3rem;">
+                        <option value="" disabled selected>Select Doctor...</option>
+                        <% doctors.forEach(d => { %>
+                            <option value="<%= d.id %>">Dr. <%= d.full_name %></option>
+                        <% }) %>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Investigation Type</label>
+                <div class="search-container" style="max-width: 100%;">
+                    <i class="fas fa-microscope search-icon"></i>
+                    <select name="test_id" required class="form-control" style="padding-left: 3rem;">
+                        <option value="" disabled selected>Select Investigation...</option>
+                        <% tests.forEach(t => { %>
+                            <option value="<%= t.id %>"><%= t.name %> (<%= t.category %>) - ₹<%= t.price %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <% if(tests.length === 0) { %>
+                    <small style="color: var(--danger); font-weight: 600;">No tests in catalog. Please add tests first.</small>
+                <% } %>
+            </div>
+
+            <div class="form-group" style="grid-column: span 2;">
+                <label class="form-label">Sample Collection Remarks (Optional)</label>
+                <textarea name="result_details" class="form-control" rows="3" placeholder="Enter any specific instructions for sample collection or technician notes..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Initial Request Status</label>
+                <select name="status" class="form-control" required>
+                    <option value="Pending">Pending Assignment</option>
+                    <option value="Sample Collected">Sample Already Collected</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem; display: flex; justify-content: flex-end; gap: 1rem;">
+            <a href="/lab/reports" class="btn btn-secondary">Cancel Request</a>
+            <button type="submit" class="btn btn-primary" <%= tests.length === 0 ? 'disabled' : '' %>>
+                <i class="fas fa-paper-plane"></i> Submit Investigation Request
+            </button>
+        </div>
+    </form>
+</div>
+
+<%- include('../partials/footer') %>

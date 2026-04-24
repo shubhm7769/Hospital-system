@@ -17,7 +17,11 @@ const Billing = sequelize.define('Billing', {
     total_amount: {
         type: DataTypes.VIRTUAL,
         get() {
-            return (Number(this.consultation_fees) + Number(this.treatment_charges) + Number(this.medicine_charges)).toFixed(2);
+            let total = Number(this.consultation_fees) + Number(this.treatment_charges) + Number(this.medicine_charges);
+            if (this.BillingItems) {
+                total = this.BillingItems.reduce((sum, item) => sum + Number(item.amount), 0);
+            }
+            return total.toFixed(2);
         }
     },
     payment_status: {

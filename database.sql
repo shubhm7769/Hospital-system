@@ -51,14 +51,20 @@ CREATE TABLE IF NOT EXISTS billing (
     consultation_fees DECIMAL(10, 2) DEFAULT 0.00,
     treatment_charges DECIMAL(10, 2) DEFAULT 0.00,
     medicine_charges DECIMAL(10, 2) DEFAULT 0.00,
-    total_amount DECIMAL(10, 2) AS (consultation_fees + treatment_charges + medicine_charges),
+    payment_method ENUM('Cash', 'UPI', 'Credit Card', 'Debit Card') DEFAULT 'Cash',
     payment_status ENUM('Unpaid', 'Paid') DEFAULT 'Unpaid',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
 );
 
--- Insert a default admin account (password: admin123 - hashed later)
--- Note: In a real app, you should hash this. For setup purposes, I'll provide a way to seed it.
-INSERT INTO users (username, password, role, full_name) VALUES 
-('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'System Administrator'); 
--- password for above is 'password' (standard bcrypt test hash)
+-- Billing items table (line items per bill)
+CREATE TABLE IF NOT EXISTS billing_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    billing_id INT NOT NULL,
+    description VARCHAR(255) NOT NULL,
+    amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    FOREIGN KEY (billing_id) REFERENCES billing(id) ON DELETE CASCADE
+);
+
+-- Note: Run the app once — it will auto-create tables via Sequelize sync
+-- and seed the admin user (username: admin, password: admin123)

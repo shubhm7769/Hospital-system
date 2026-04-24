@@ -1,12 +1,12 @@
 /* css/table.css */
 .table-container {
-    background: rgba(255, 255, 255, 0.4);
+    background: rgba(30, 41, 59, 0.4);
     backdrop-filter: blur(10px);
     border-radius: var(--radius-lg);
     border: 1px solid var(--border);
     overflow: hidden;
     margin-top: 2rem;
-    box-shadow: var(--shadow-vibrant);
+    box-shadow: var(--shadow-lg);
 }
 
 table {
@@ -15,11 +15,11 @@ table {
 }
 
 th {
-    background: rgba(255, 255, 255, 0.6);
+    background: rgba(15, 23, 42, 0.6);
     padding: 1.5rem;
     text-align: left;
     font-size: 0.85rem;
-    font-weight: 900;
+    font-weight: 800;
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.1em;

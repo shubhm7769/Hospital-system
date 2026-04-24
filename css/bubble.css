@@ -1,0 +1,217 @@
+/* Modern Bubble UI Styles */
+:root {
+    --bubble-bg: linear-gradient(135deg, #010101 0%, #1e293b 100%);
+    --bubble-glass: rgba(255, 255, 255, 0.03);
+    --bubble-primary: linear-gradient(135deg, #4361ee 0%, #7209b7 100%);
+    --bubble-secondary: linear-gradient(135deg, #2ec4b6 0%, #4cc9f0 100%);
+    --bubble-text: #ffffff;
+    --bubble-muted: #8d99ae;
+    --bubble-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.8);
+    --bubble-input-bg: rgba(255, 255, 255, 0.05);
+    --bubble-input-border: rgba(255, 255, 255, 0.15);
+    --bubble-focus: #4361ee;
+}
+
+[data-theme="light"] .bubble-container {
+    --bubble-bg: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    --bubble-glass: rgba(255, 255, 255, 0.85);
+    --bubble-text: #2b2d42;
+    --bubble-muted: #8d99ae;
+    --bubble-input-bg: #ffffff;
+    --bubble-input-border: #edf2f4;
+}
+
+/* Base Wrapper for Bubble Forms */
+.bubble-container {
+    padding: 2rem;
+    min-height: calc(100vh - 100px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--bubble-bg);
+}
+
+/* Floating Card */
+.bubble-card {
+    background: var(--bubble-glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 3rem;
+    padding: 3.5rem;
+    box-shadow: var(--bubble-shadow);
+    border: 1px solid var(--bubble-input-border);
+    max-width: 950px;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.bubble-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(67, 97, 238, 0.05) 0%, transparent 70%);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.bubble-card-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.bubble-card-header h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.25rem;
+    color: var(--bubble-text);
+    margin-bottom: 0.5rem;
+}
+
+.bubble-card-header p {
+    color: var(--bubble-muted);
+    font-size: 1.1rem;
+}
+
+/* Bubble Form Layout */
+.bubble-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.bubble-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.bubble-form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.bubble-label {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--bubble-muted);
+    margin-left: 1.25rem;
+}
+
+/* Bubble Input Styling */
+.bubble-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.bubble-input-wrapper i {
+    position: absolute;
+    left: 1.5rem;
+    color: var(--bubble-muted);
+    font-size: 1.1rem;
+    transition: color 0.3s ease;
+}
+
+.bubble-input {
+    width: 100%;
+    padding: 1rem 1.5rem 1rem 3.5rem;
+    border-radius: 2rem;
+    border: 2px solid var(--bubble-input-border);
+    background: var(--bubble-input-bg);
+    font-size: 1rem;
+    color: var(--bubble-text);
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+}
+
+.bubble-input:focus {
+    outline: none;
+    border-color: var(--bubble-focus);
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+    transform: translateY(-2px);
+}
+
+.bubble-input:focus+i {
+    color: var(--bubble-focus);
+    transform: scale(1.1);
+}
+
+textarea.bubble-input {
+    border-radius: 1.5rem;
+    padding-top: 1.25rem;
+}
+
+.bubble-input {
+    appearance: none;
+    cursor: pointer;
+}
+
+/* Pill Buttons */
+.bubble-actions {
+    margin-top: 3rem;
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    padding-top: 2rem;
+}
+
+.btn-bubble-primary {
+    background: var(--bubble-primary);
+    color: white;
+    padding: 1.25rem 3.5rem;
+    border-radius: 3rem;
+    border: none;
+    font-weight: 800;
+    font-size: 1.15rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    box-shadow: 0 15px 30px rgba(67, 97, 238, 0.3);
+}
+
+.btn-bubble-primary:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 20px 40px rgba(67, 97, 238, 0.4);
+}
+
+.btn-bubble-secondary {
+    background: transparent;
+    color: var(--bubble-muted);
+    padding: 1rem 2.5rem;
+    border-radius: 3rem;
+    border: 2px solid var(--bubble-input-border);
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-bubble-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--bubble-text);
+    color: var(--bubble-text);
+}
+
+/* Animations */
+@keyframes float {
+    0% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+
+    100% {
+        transform: translateY(0px);
+    }
+}
+
+.bubble-animate-float {
+    animation: float 6s ease-in-out infinite;
+}

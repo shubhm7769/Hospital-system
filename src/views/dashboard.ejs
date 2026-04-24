@@ -1,33 +1,582 @@
-<%- include('partials/header', { title: 'Dashboard' }) %>
+<%- include('partials/header', { title: 'Hospital Command Center' }) %>
 
-    <div class="dashboard-header animate-fade-in">
-        <h1>Welcome, <%= user.full_name %>!</h1>
-        <p>Role: <span class="badge">
-                <%= user.role.toUpperCase() %>
-            </span></p>
+<style>
+    .dashboard-container {
+        padding: 1.5rem 0;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Stats Grid */
+    .premium-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .pro-stat-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 1.5rem;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .pro-stat-card:hover {
+        transform: translateY(-8px);
+        border-color: var(--primary);
+        box-shadow: var(--shadow-xl), 0 0 15px var(--accent-glow);
+    }
+
+    .pro-stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.03));
+        pointer-events: none;
+    }
+
+    .stat-icon-wrapper {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-main-val {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--stat-val-color);
+        margin-bottom: 0.25rem;
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .stat-sub-val {
+        font-size: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* Charts Area */
+    .dashboard-main-content {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .pro-chart-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        padding: 2rem;
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .chart-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--stat-val-color);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* Activity Tables */
+    .activity-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .glass-table-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        padding: 1.5rem;
+        overflow: hidden;
+    }
+
+    .pro-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+
+    .pro-table th {
+        text-align: left;
+        padding: 1rem;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.4);
+        border-bottom: 1px solid var(--border-glass);
+        letter-spacing: 0.5px;
+    }
+
+    .pro-table td {
+        padding: 1rem;
+        color: #fff;
+        font-size: 0.85rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .status-pill {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    /* 3D Depth Effects for OLED Black */
+    .pro-stat-card, .glass-table-card, .pro-chart-card {
+        box-shadow: 
+            0 20px 50px rgba(0, 0, 0, 0.9),
+            inset 0 1px 2px rgba(255, 255, 255, 0.05);
+        border: 1px solid #1a1a1a;
+        background: #050505 !important;
+    }
+
+    .pro-stat-card:hover, .glass-table-card:hover {
+        transform: translateY(-8px) scale(1.01);
+        box-shadow: 
+            0 30px 60px rgba(0, 0, 0, 1),
+            0 0 30px rgba(67, 97, 238, 0.15);
+        border-color: #4361ee;
+    }
+
+    .stat-icon-wrapper {
+        box-shadow: 
+            0 8px 15px rgba(0, 0, 0, 0.5),
+            inset 0 1px 2px rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* 3D Glass Surface for Black Mode */
+    .glass-surface {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .glass-surface::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        z-index: 1;
+    }
+
+    .glass-surface::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.03), transparent);
+        transition: 0.8s;
+    }
+
+    .glass-surface:hover::after {
+        left: 100%;
+    }
+
+    /* Glow Effects */
+    .glow-blue { color: #00f3ff; text-shadow: 0 0 10px rgba(0, 243, 255, 0.5); }
+    .glow-green { color: #10b981; text-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+    .glow-amber { color: #f59e0b; text-shadow: 0 0 10px rgba(245, 158, 11, 0.5); }
+    .glow-pink { color: #f43f5e; text-shadow: 0 0 10px rgba(244, 63, 94, 0.5); }
+
+    .pulse-ai {
+        animation: aiPulse 2s infinite;
+    }
+    @keyframes aiPulse {
+        0% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0.4); }
+        70% { box-shadow: 0 0 0 15px rgba(0, 243, 255, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0); }
+    }
+
+    @media (max-width: 1200px) {
+        .dashboard-main-content, .activity-section {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Blood Bank Card Styles to solve CSS validation errors */
+    .blood-card {
+        background: rgba(255, 255, 255, 0.02);
+        padding: 1rem 0.5rem;
+        border-radius: 16px;
+        text-align: center;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .blood-card.is-low {
+        background: rgba(244, 63, 94, 0.05);
+        border-color: rgba(244, 63, 94, 0.3);
+    }
+
+    .blood-group-label {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 4px;
+    }
+
+    .blood-units-count {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #10b981;
+    }
+
+    .is-low .blood-units-count {
+        color: #f43f5e;
+    }
+
+    .low-stock-dot {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        width: 10px;
+        height: 10px;
+        background: #f43f5e;
+        border-radius: 50%;
+        box-shadow: 0 0 10px #f43f5e;
+    }
+</style>
+
+<div class="dashboard-container">
+    <!-- Top Bar: Quick Welcome -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem;">
+        <div>
+            <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--stat-val-color); letter-spacing: -1px; margin-bottom: 0.25rem;">
+                Life Care <span class="glow-blue">Command Center</span>
+            </h1>
+            <p style="color: var(--text-muted); font-size: 1rem; opacity: 0.8;">
+                Real-time operational overview for <strong><%= user.full_name %></strong>
+            </p>
+        </div>
+        <div style="display: flex; gap: 1rem;">
+            <div class="glass-card" style="padding: 0.5rem 1rem; display: flex; align-items: center; gap: 10px; border-radius: 12px; background: rgba(0, 243, 255, 0.05); border: 1px solid rgba(0, 243, 255, 0.2);">
+                <span style="width: 8px; height: 8px; background: #10b981; border-radius: 50%; box-shadow: 0 0 8px #10b981;"></span>
+                <span style="font-size: 0.75rem; font-weight: 700; color: #10b981; text-transform: uppercase;">System Online</span>
+            </div>
+        </div>
     </div>
 
-    <div class="stats-grid">
-        <div class="stat-card glass-card">
-            <h3>Patients</h3>
-            <p>Manage all patient records</p>
-            <a href="/patients" class="btn btn-secondary">Go to Patients</a>
+    <!-- Tier 1: Real-time Operational Stats -->
+    <div class="premium-stats-grid">
+        <!-- Patients Card -->
+        <div class="pro-stat-card glass-surface">
+            <div class="stat-icon-wrapper" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">
+                <i class="fas fa-user-injured"></i>
+            </div>
+            <div class="stat-label">Total Patients</div>
+            <div class="stat-main-val"><%= stats.patients %></div>
+            <div class="stat-sub-val glow-green">
+                <i class="fas fa-caret-up"></i> <%= stats.todayPatients %> registered today
+            </div>
         </div>
-        <div class="stat-card glass-card">
-            <h3>Doctors</h3>
-            <p>Manage doctor schedules</p>
-            <a href="/doctors" class="btn btn-secondary">Go to Doctors</a>
+
+        <!-- Pharmacy Card -->
+        <div class="pro-stat-card glass-surface">
+            <div class="stat-icon-wrapper" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+                <i class="fas fa-pills"></i>
+            </div>
+            <div class="stat-label">Pharmacy Inventory</div>
+            <div class="stat-main-val"><%= stats.totalMeds %> Items</div>
+            <div class="stat-sub-val <%= stats.lowStock > 0 ? 'glow-amber' : 'glow-green' %>">
+                <i class="fas fa-exclamation-circle"></i> <%= stats.lowStock %> low stock alerts
+            </div>
         </div>
-        <div class="stat-card glass-card">
-            <h3>Billing</h3>
-            <p>Handle patient invoices</p>
-            <a href="/billing" class="btn btn-secondary">Go to Billing</a>
+
+        <!-- Admissions Card -->
+        <div class="pro-stat-card glass-surface">
+            <div class="stat-icon-wrapper" style="background: rgba(147, 51, 234, 0.1); color: #9333ea;">
+                <i class="fas fa-bed"></i>
+            </div>
+            <div class="stat-label">Bed Occupancy</div>
+            <div class="stat-main-val"><%= stats.occupancy %>%</div>
+            <div class="stat-sub-val glow-blue">
+                <i class="fas fa-hospital-user"></i> <%= stats.activeBeds %> / <%= stats.totalBeds %> beds occupied
+            </div>
         </div>
-        <div class="stat-card glass-card facility-card">
-            <h3>Special Facilities</h3>
-            <p>Equipped with advanced medical machines for precise checkups and guaranteed care.</p>
-            <span class="badge">Advanced Tech</span>
+
+        <!-- Revenue Card -->
+        <div class="pro-stat-card glass-surface">
+            <div class="stat-icon-wrapper" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <div class="stat-label">Revenue Portfolio</div>
+            <div class="stat-main-val">₹<%= stats.revenue %></div>
+            <div class="stat-sub-val glow-pink">
+                <i class="fas fa-clock"></i> ₹<%= stats.pending %> pending receivables
+            </div>
         </div>
     </div>
 
-    <%- include('partials/footer') %>
+    <!-- Tier 2: Distribution & Trends -->
+    <div class="dashboard-main-content">
+        <!-- Registration Growth Graph -->
+        <div class="pro-chart-card glass-surface">
+            <div class="chart-header">
+                <h3 class="chart-title"><i class="fas fa-chart-line glow-blue"></i> Patient Inflow Trend</h3>
+                <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">LAST 7 DAYS ACTIVITY</div>
+            </div>
+            <div style="height: 350px;">
+                <canvas id="growthChart"></canvas>
+            </div>
+            <script id="growth-data" type="application/json">
+                <%- JSON.stringify(charts) %>
+            </script>
+        </div>
+
+        <!-- AI Sidebar Placeholder -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <!-- AI Scan Trigger Card -->
+            <div class="pro-stat-card pulse-ai" style="background: var(--gradient-dark); border: 1px solid var(--primary); cursor: pointer;" onclick="openAiCheckup()">
+                <div class="stat-icon-wrapper" style="background: rgba(0, 243, 255, 0.1); color: #00f3ff; width: 60px; height: 60px;">
+                    <i class="fas fa-microchip"></i>
+                </div>
+                <h3 style="color: #fff; font-size: 1.1rem; font-weight: 800; margin-bottom: 0.5rem;">AI DIAGNOSTIC HUB</h3>
+                <p style="font-size: 0.75rem; color: rgba(255,255,255,0.7); line-height: 1.4; margin-bottom: 1rem;">
+                    Analyze patient vitals using our neural diagnostic engine for instant health predictions.
+                </p>
+                <div style="display: flex; align-items: center; justify-content: center; background: rgba(0, 243, 255, 0.15); padding: 0.6rem; border-radius: 12px; font-weight: 700; color: #00f3ff; font-size: 0.8rem; letter-spacing: 1px;">
+                    INITIALIZE FULL SCAN
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="glass-card" style="padding: 1.5rem; background: rgba(255,255,255,0.02);">
+                <h4 style="color: #fff; font-size: 0.9rem; font-weight: 700; margin-bottom: 1.2rem; text-transform: uppercase; letter-spacing: 1px;">Quick Link Hub</h4>
+                <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                    <a href="/patients/add" class="btn" style="background: var(--bg-main); border: 1px solid var(--border); color: var(--text-main); justify-content: flex-start; text-align: left; padding: 0.8rem;">
+                        <i class="fas fa-user-plus glow-blue"></i> &nbsp; New Patient
+                    </a>
+                    <a href="/pharmacy/medicines/add" class="btn" style="background: var(--bg-main); border: 1px solid var(--border); color: var(--text-main); justify-content: flex-start; text-align: left; padding: 0.8rem;">
+                        <i class="fas fa-plus-square glow-green"></i> &nbsp; Stock Medicine
+                    </a>
+                    <a href="/billing" class="btn" style="background: var(--bg-main); border: 1px solid var(--border); color: var(--text-main); justify-content: flex-start; text-align: left; padding: 0.8rem;">
+                        <i class="fas fa-receipt glow-amber"></i> &nbsp; Financial Console
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tier 3: Detailed Activity Portfolio -->
+    <div class="activity-section">
+        <!-- New Patient Portfolio -->
+        <div class="glass-table-card glass-surface">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3 class="chart-title"><i class="fas fa-users-cog glow-blue"></i> Recent Registrations</h3>
+                <a href="/patients" style="font-size: 0.7rem; color: #00f3ff; text-decoration: none; font-weight: 700;">VIEW ALL</a>
+            </div>
+            <table class="pro-table">
+                <thead>
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Condition</th>
+                        <th>Registered</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% recentPatients.forEach(p => { %>
+                        <tr>
+                            <td style="font-weight: 700;"><%= p.name %></td>
+                            <td style="color: rgba(255,255,255,0.6);"><%= p.disease || 'General' %></td>
+                            <td style="font-size: 0.75rem;"><%= new Date(p.createdAt).toLocaleDateString() %></td>
+                            <td><span class="status-pill" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">New</span></td>
+                        </tr>
+                    <% }) %>
+                    <% if(recentPatients.length === 0) { %>
+                        <tr><td colspan="4" style="text-align: center; padding: 2rem; color: var(--text-muted);">No recent patients</td></tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pharmacy Ops Activity -->
+        <div class="glass-table-card glass-surface">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3 class="chart-title"><i class="fas fa-file-medical glow-green"></i> Recent Prescriptions</h3>
+                <a href="/pharmacy/prescriptions" style="font-size: 0.7rem; color: #10b981; text-decoration: none; font-weight: 700;">VIEW LOGS</a>
+            </div>
+            <table class="pro-table">
+                <thead>
+                    <tr>
+                        <th>Recipient</th>
+                        <th>Issuing Doctor</th>
+                        <th>Timestamp</th>
+                        <th>Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% recentPrescriptions.forEach(pr => { %>
+                        <tr>
+                            <td style="font-weight: 700;"><%= pr.Patient ? pr.Patient.name : 'Unknown' %></td>
+                            <td style="color: rgba(255,255,255,0.6);"><%= pr.Doctor ? pr.Doctor.name : 'System' %></td>
+                            <td style="font-size: 0.75rem;"><%= new Date(pr.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) %></td>
+                            <td><span class="status-pill" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">E-Script</span></td>
+                        </tr>
+                    <% }) %>
+                    <% if(recentPrescriptions.length === 0) { %>
+                        <tr><td colspan="4" style="text-align: center; padding: 2rem; color: var(--text-muted);">No recent prescriptions</td></tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Tier 4: Operational Intelligence (Premium Layout) -->
+    <div class="activity-section" style="margin-top: 2rem; display: block;">
+        <!-- Blood Bank Widget -->
+        <div class="glass-table-card glass-surface" style="position: relative; overflow: visible;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3 class="chart-title"><i class="fas fa-heartbeat glow-pink"></i> Blood Reserve Index</h3>
+                <a href="/bloodbank" class="status-pill" style="background: rgba(244, 63, 94, 0.1); color: #f43f5e; text-decoration: none; border: 1px solid rgba(244, 63, 94, 0.2);">
+                    <i class="fas fa-sync-alt fa-spin" style="font-size: 0.6rem; margin-right: 4px;"></i> LIVE
+                </a>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 12px;">
+                <% const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']; %>
+                <% bloodGroups.forEach(group => { %>
+                    <% const blood = bloodInventory.find(b => b.blood_group === group) || { units: 0 }; %>
+                    <% const isLow = blood.units < 5; %>
+                    <div class="blood-card <%= isLow ? 'is-low' : '' %>">
+                        <div class="blood-group-label"><%= group %></div>
+                        <div class="blood-units-count">
+                            <%= blood.units %> <span style="font-size: 0.6rem; opacity: 0.7;">UNITS</span>
+                        </div>
+                        <% if(isLow) { %>
+                            <div class="low-stock-dot"></div>
+                        <% } %>
+                    </div>
+                <% }) %>
+            </div>
+            
+            <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center;">
+                <div style="font-size: 0.7rem; color: var(--text-muted);">
+                    <i class="fas fa-info-circle"></i> Emergency threshold: <span style="color: #f43f5e; font-weight: 700;">5 Units</span>
+                </div>
+                <div style="font-size: 0.7rem; color: var(--text-muted);">
+                    Total: <span style="color: #fff; font-weight: 700;"><%= bloodInventory.reduce((acc, b) => acc + b.units, 0) %> Units</span>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- Modal logic for AI (Preserving user feature) -->
+<%- include('partials/ai_scan_modal') %>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- 1. GROWTH TREND CHART ---
+        const growthCtx = document.getElementById('growthChart').getContext('2d');
+        const gradient = growthCtx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(0, 243, 255, 0.25)');
+        gradient.addColorStop(1, 'rgba(0, 243, 255, 0)');
+
+        const growthData = JSON.parse(document.getElementById('growth-data').textContent);
+        
+        new Chart(growthCtx, {
+            type: 'line',
+            data: {
+                labels: growthData.labels,
+                datasets: [{
+                    label: 'New Registrations',
+                    data: growthData.patientTrend,
+                    borderColor: '#00f3ff',
+                    borderWidth: 4,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#00f3ff',
+                    pointBorderWidth: 3,
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                    backgroundColor: gradient,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#111827',
+                        padding: 12,
+                        titleFont: { size: 14, weight: 'bold' },
+                        bodyFont: { size: 13 },
+                        displayColors: false,
+                        borderColor: 'rgba(0, 243, 255, 0.3)',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 11, weight: '600' } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+                        ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 11 } }
+                    }
+                }
+            }
+        });
+    });
+
+    function openAiCheckup() {
+        if(typeof window.initAiScanModal === 'function') {
+            window.initAiScanModal();
+        } else {
+            alert("AI Diagnostic Hub is initializing. Please wait...");
+        }
+    }
+</script>
+
+<%- include('partials/footer') %>

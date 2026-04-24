@@ -1,0 +1,150 @@
+<%- include('../partials/header', { title: 'Diagnostic Reports' }) %>
+
+<div class="view-header slide-up" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div class="header-text">
+        <h2 style="font-size: 1.25rem; color: var(--text-main); margin-bottom: 0.25rem;">Diagnostic Reports</h2>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Manage and finalize patient diagnostic test results.</p>
+    </div>
+    <div class="header-actions" style="display: flex; gap: 1rem;">
+        <a href="/lab" class="btn btn-secondary">
+            <i class="fas fa-chart-pie"></i> Lab Dashboard
+        </a>
+        <a href="/lab/reports/add" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Generate Report
+        </a>
+    </div>
+</div>
+
+<div class="glass-card slide-up" style="animation-delay: 0.1s;">
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Report ID</th>
+                    <th>Patient</th>
+                    <th>Investigation</th>
+                    <th>Status</th>
+                    <th>Timeline</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% reports.forEach(r => { %>
+                <tr>
+                    <td>
+                        <span style="font-weight: 700; color: var(--primary);">#LR-<%= r.id %></span>
+                    </td>
+                    <td>
+                        <div style="font-weight: 700; color: var(--text-main);"><%= r.Patient ? r.Patient.full_name : 'Unknown' %></div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Ref By: Dr. <%= r.Doctor ? r.Doctor.full_name : 'Unknown' %></div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 600;"><%= r.LabTest ? r.LabTest.name : 'Unknown Test' %></div>
+                        <span class="badge" style="background: var(--primary-light); color: var(--primary); font-size: 0.65rem;">
+                            <%= r.LabTest ? r.LabTest.category : 'N/A' %>
+                        </span>
+                    </td>
+                    <td>
+                        <% 
+                            let statusClass = 'pending';
+                            let icon = 'clock';
+                            if(r.status === 'Completed') { statusClass = 'success'; icon = 'check-circle'; }
+                            if(r.status === 'In Progress') { statusClass = 'primary'; icon = 'vials'; }
+                            if(r.status === 'Sample Collected') { statusClass = 'warning'; icon = 'syringe'; }
+                            if(r.status === 'Cancelled') { statusClass = 'danger'; icon = 'times-circle'; }
+                        %>
+                        <span class="badge <%= statusClass %>" style="font-size: 0.75rem;">
+                            <i class="fas fa-<%= icon %>" style="margin-right: 4px;"></i> <%= r.status %>
+                        </span>
+                    </td>
+                    <td>
+                        <div style="font-size: 0.8rem; color: var(--text-main);">
+                            Created: <%= new Date(r.createdAt).toLocaleDateString() %>
+                        </div>
+                        <% if(r.reported_at) { %>
+                            <div style="font-size: 0.7rem; color: var(--success);">
+                                Finalized: <%= new Date(r.reported_at).toLocaleDateString() %>
+                            </div>
+                        <% } %>
+                    </td>
+                    <td style="text-align: right; display: flex; justify-content: flex-end; gap: 0.5rem;">
+                        <a href="/lab/reports/view/<%= r.id %>" class="btn btn-sm btn-secondary" title="View/Print">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <% if(r.status !== 'Completed' && r.status !== 'Cancelled') { %>
+                            <button onclick="openResultModal('<%= r.id %>')" class="btn btn-sm btn-primary">
+                                <i class="fas fa-edit"></i> Update
+                            </button>
+                        <% } %>
+                        <form action="/lab/reports/delete/<%= r.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this report? This action cannot be undone.');">
+                            <button type="submit" class="btn btn-sm btn-secondary" style="color: var(--danger); border-color: rgba(239, 68, 68, 0.2);" title="Delete Report">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+
+                <!-- Full Screen Update Modal -->
+                <% if(r.status !== 'Completed' && r.status !== 'Cancelled') { %>
+                <dialog id="modal-<%= r.id %>" class="glass-card" style="border: none; border-radius: 20px; padding: 0; width: 100%; max-width: 600px; box-shadow: var(--shadow-xl); overflow: hidden;">
+                    <div style="background: var(--gradient-dark); padding: 1.5rem 2rem; color: white; display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700;">Update Lab Result #LR-<%= r.id %></h3>
+                        <button onclick="document.getElementById('modal-<%= r.id %>').close()" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.25rem;"><i class="fas fa-times"></i></button>
+                    </div>
+                    <form action="/lab/reports/update/<%= r.id %>" method="POST" style="padding: 2rem;">
+                        <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group" style="grid-column: span 2;">
+                                <label class="form-label">Investigation Result Summary</label>
+                                <input type="text" name="result_summary" class="form-control" placeholder="e.g. 14.5 g/dL (Normal)" value="<%= r.result_summary || '' %>" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Update Status</label>
+                                <select name="status" class="form-control" required>
+                                    <option value="Pending" <%= r.status === 'Pending' ? 'selected' : '' %>>Pending</option>
+                                    <option value="Sample Collected" <%= r.status === 'Sample Collected' ? 'selected' : '' %>>Sample Collected</option>
+                                    <option value="In Progress" <%= r.status === 'In Progress' ? 'selected' : '' %>>In Progress</option>
+                                    <option value="Completed" <%= r.status === 'Completed' ? 'selected' : '' %>>Completed (Finalize)</option>
+                                    <option value="Cancelled" <%= r.status === 'Cancelled' ? 'selected' : '' %>>Cancelled</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Technician Remarks</label>
+                                <input type="text" name="technician_remarks" class="form-control" placeholder="Internal notes..." value="<%= r.technician_remarks || '' %>">
+                            </div>
+
+                            <div class="form-group" style="grid-column: span 2;">
+                                <label class="form-label">Clinical Observations (Details)</label>
+                                <textarea name="result_details" rows="5" class="form-control" placeholder="Detailed microscopic or biochemical observations..."><%= r.result_details || '' %></textarea>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                            <button type="submit" class="btn btn-primary" style="flex:1;"><i class="fas fa-save"></i> Save Investigation</button>
+                        </div>
+                    </form>
+                </dialog>
+                <% } %>
+                
+                <% }) %>
+                <% if(reports.length === 0) { %>
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 4rem;">
+                            <i class="fas fa-folder-open" style="font-size: 2rem; color: var(--border); margin-bottom: 1rem; display: block;"></i>
+                            <p style="color: var(--text-light);">No diagnostic reports found matching your criteria.</p>
+                        </td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function openResultModal(id) {
+        document.getElementById('modal-' + id).showModal();
+    }
+</script>
+
+<%- include('../partials/footer') %>

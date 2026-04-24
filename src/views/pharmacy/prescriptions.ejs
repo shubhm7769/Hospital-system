@@ -1,0 +1,74 @@
+<%- include('../partials/header', { title: 'Prescriptions' }) %>
+
+<div class="view-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div class="header-text">
+        <h2 style="font-size: 1.25rem; color: var(--text-main); margin-bottom: 0.25rem;">Prescriptions Log</h2>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">View all patient prescriptions.</p>
+    </div>
+    <div class="header-actions" style="display: flex; gap: 1rem;">
+        <a href="/pharmacy/medicines" class="btn btn-secondary">
+            <i class="fas fa-pills"></i> Inventory
+        </a>
+        <a href="/pharmacy/prescriptions/add" class="btn btn-primary">
+            <i class="fas fa-plus"></i> New Prescription
+        </a>
+    </div>
+</div>
+
+<div class="glass-card">
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Presc ID</th>
+                    <th>Date</th>
+                    <th>Patient Name</th>
+                    <th>Prescribed By</th>
+                    <th>Medicines</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% prescriptions.forEach(p => { %>
+                <tr>
+                    <td>
+                        <span style="font-weight: 700; color: var(--primary);">#PR-<%= p.id %></span>
+                    </td>
+                    <td>
+                        <%= new Date(p.date).toLocaleDateString() %>
+                    </td>
+                    <td>
+                        <span style="font-weight: 600;"><%= p.Patient ? p.Patient.name : 'Unknown' %></span>
+                    </td>
+                    <td>
+                        Dr. <%= p.Doctor ? p.Doctor.name : 'Unknown' %>
+                    </td>
+                    <td>
+                        <% if(p.PrescriptionItems && p.PrescriptionItems.length > 0) { %>
+                            <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.85rem;">
+                                <% p.PrescriptionItems.forEach(item => { %>
+                                    <li><strong><%= item.Medicine ? item.Medicine.name : 'Med' %></strong> - <%= item.dosage %> (<%= item.quantity %> qty)</li>
+                                <% }) %>
+                            </ul>
+                        <% } else { %>
+                            <span style="color: var(--text-muted);">No medicines</span>
+                        <% } %>
+                    </td>
+                    <td>
+                        <div style="font-size: 0.85rem; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="<%= p.notes %>">
+                            <%= p.notes || '-' %>
+                        </div>
+                    </td>
+                </tr>
+                <% }) %>
+                <% if(prescriptions.length === 0) { %>
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 2rem;">No prescriptions found.</td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,112 @@
+<%- include('../partials/header') %>
+
+<div class="dashboard-container">
+    <div style="margin-bottom: 2.5rem;">
+        <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--stat-val-color); letter-spacing: -1px; margin-bottom: 0.25rem;">
+            New <span class="glow-blue">Insurance Policy</span>
+        </h1>
+        <p style="color: var(--text-muted);">Register a new insurance coverage for a patient or hospital asset</p>
+    </div>
+
+    <div class="glass-card" style="max-width: 800px; margin: 0 auto; padding: 3rem;">
+        <form action="/insurance/add" method="POST">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <!-- Type -->
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 0.8rem; font-weight: 600; color: var(--text-main);">Policy Category</label>
+                    <select name="policy_type" id="policy_type" class="form-control" required onchange="toggleSubjectField()">
+                        <option value="Patient">Patient Insurance</option>
+                        <option value="Asset">Equipment / Asset</option>
+                        <option value="Infrastructure">Building / Infrastructure</option>
+                        <option value="Medical Equipment">Specialized Medical Device</option>
+                        <option value="Staff">Employee / Staff</option>
+                    </select>
+                </div>
+
+                <!-- Policy Number -->
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 0.8rem; font-weight: 600; color: var(--text-main);">Policy Number</label>
+                    <input type="text" name="policy_number" class="form-control" placeholder="e.g. POL-99283-DX" required>
+                </div>
+
+                <!-- Provider -->
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 0.8rem; font-weight: 600; color: var(--text-main);">Insurance Provider</label>
+                    <input type="text" name="provider" class="form-control" placeholder="e.g. Blue Cross, LIC, etc." required>
+                </div>
+
+                <!-- Coverage -->
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 0.8rem; font-weight: 600; color: var(--text-main);">Coverage Amount (₹)</label>
+                    <input type="number" name="coverage_amount" class="form-control" placeholder="Total coverage value" required>
+                </div>
+
+                <!-- Premium -->
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 0.8rem; font-weight: 600; color: var(--text-main);">Annual Premium (₹)</label>
+                    <input type="number" name="premium_amount" class="form-control" placeholder="Premium cost" required>
+                </div>
+
+                <!-- Expiry -->
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 0.8rem; font-weight: 600; color: var(--text-main);">Expiry Date</label>
+                    <input type="date" name="expiry_date" class="form-control" required>
+                </div>
+
+                <!-- Subject Selection (Patient) -->
+                <div id="patientField" class="form-group">
+                    <label style="display: block; margin-bottom: 0.8rem; font-weight: 600; color: var(--text-main);">Select Patient</label>
+                    <select name="patient_id" class="form-control">
+                        <option value="">-- Choose Patient --</option>
+                        <% patients.forEach(p => { %>
+                            <option value="<%= p.id %>"><%= p.name %> (ID: <%= p.id %>)</option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <!-- Asset Name (Non-Patient) -->
+                <div id="assetField" class="form-group" style="display: none;">
+                    <label style="display: block; margin-bottom: 0.8rem; font-weight: 600; color: var(--text-main);">Asset / Item Name</label>
+                    <input type="text" name="asset_name" class="form-control" placeholder="e.g. MRI Machine Room 2">
+                </div>
+
+                <!-- Status -->
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 0.8rem; font-weight: 600; color: var(--text-main);">Initial Status</label>
+                    <select name="status" class="form-control">
+                        <option value="Active">Active</option>
+                        <option value="Pending">Pending Approval</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 2rem;">
+                <label style="display: block; margin-bottom: 0.8rem; font-weight: 600; color: var(--text-main);">Remarks / Notes</label>
+                <textarea name="remarks" class="form-control" rows="3" placeholder="Additional policy details..."></textarea>
+            </div>
+
+            <div style="margin-top: 3rem; display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1; padding: 1rem;">Confirm Registration</button>
+                <a href="/insurance" class="btn" style="flex: 1; padding: 1rem; text-align: center; background: rgba(255,255,255,0.05); border: 1px solid var(--border);">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleSubjectField() {
+        const type = document.getElementById('policy_type').value;
+        const patientField = document.getElementById('patientField');
+        const assetField = document.getElementById('assetField');
+
+        if (type === 'Patient') {
+            patientField.style.display = 'block';
+            assetField.style.display = 'none';
+        } else {
+            patientField.style.display = 'none';
+            assetField.style.display = 'block';
+        }
+    }
+</script>
+
+<%- include('../partials/footer') %>
