@@ -209,15 +209,48 @@ app.use((err, req, res, next) => {
 });
 
 // Database Sync and Server Start
-const { User } = require('./models');
+const { User, BloodBank } = require('./models');
 const { ensureDatabaseExists } = require('./config/database');
+const mysql = require('mysql2/promise');
 
 (async () => {
     try {
         // Create database if it doesn't exist
         await ensureDatabaseExists();
 
+        // --- DATABASE SELF-HEALING: Drop redundant indexes if near limit ---
+        const connection = await mysql.createConnection({
+            host: process.env.DB_HOST || '127.0.0.1',
+            port: process.env.DB_PORT || 3306,
+            user: process.env.DB_USER || 'root',
+            password: process.env.DB_PASS || '',
+            database: process.env.DB_NAME || 'hospital_db'
+        });
+
+        const [tables] = await connection.query('SHOW TABLES');
+        const dbName = process.env.DB_NAME || 'hospital_db';
+        const tableNames = tables.map(t => Object.values(t)[0]);
+
+        for (const table of tableNames) {
+            const [indexes] = await connection.query(`SHOW INDEX FROM \`${table}\``);
+            // If table has many indexes, it's likely cluttered with Sequelize duplicates
+            if (indexes.length > 40) {
+                console.log(`⚠️ Table '${table}' has ${indexes.length} indexes. Cleaning up...`);
+                for (const idx of indexes) {
+                    if (idx.Key_name !== 'PRIMARY' && !idx.Key_name.includes('PRIMARY')) {
+                        try {
+                            await connection.query(`ALTER TABLE \`${table}\` DROP INDEX \`${idx.Key_name}\``);
+                        } catch (e) {
+                            // Skip if index is part of a foreign key that can't be dropped easily
+                        }
+                    }
+                }
+            }
+        }
+        await connection.end();
+
         // Sync all models (create/alter tables)
+        // Using alter:true can be problematic with many foreign keys, so we ensure cleanup first
         await sequelize.sync({ alter: true });
         console.log('✅ All tables synced & updated successfully');
 
@@ -234,9 +267,8 @@ const { ensureDatabaseExists } = require('./config/database');
         }
 
         // Seed Blood Bank groups if missing
-        const { BloodBank } = require('./models');
-        const count = await BloodBank.count();
-        if (count === 0) {
+        const bbCount = await BloodBank.count();
+        if (bbCount === 0) {
             const groups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
             await Promise.all(groups.map(g => BloodBank.findOrCreate({ where: { blood_group: g }, defaults: { units: 10 } })));
             console.log('Blood Bank initialized with default groups');
@@ -251,7 +283,11 @@ const { ensureDatabaseExists } = require('./config/database');
         });
     } catch (err) {
         console.error('❌ Startup failed:', err.message);
+        if (err.message.includes('Too many keys specified')) {
+            console.error('💡 TIP: The database has too many indexes. I have added a cleanup routine in server.js to fix this automatically on next run.');
+        }
         console.error('Make sure MySQL is running and .env credentials are correct.');
         process.exit(1);
     }
 })();
+

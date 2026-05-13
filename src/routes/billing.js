@@ -104,4 +104,15 @@ router.get('/view/:id', isAuthenticated, async (req, res) => {
     }
 });
 
+// Delete Bill
+router.get('/delete/:id', isAuthenticated, isStaff, async (req, res) => {
+    try {
+        await Billing.destroy({ where: { id: req.params.id } });
+        res.redirect('/billing');
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Server Error');
+    }
+});
+
 module.exports = router;

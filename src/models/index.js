@@ -16,6 +16,8 @@ const LabTest = require('./LabTest');
 const LabReport = require('./LabReport');
 const Vital = require('./Vital');
 const BloodBank = require('./BloodBank');
+const Insurance = require('./Insurance');
+const Ambulance = require('./Ambulance');
 
 
 
@@ -77,6 +79,10 @@ LabReport.belongsTo(LabTest, { foreignKey: 'test_id' });
 Patient.hasMany(Vital, { foreignKey: 'patient_id', onDelete: 'CASCADE' });
 Vital.belongsTo(Patient, { foreignKey: 'patient_id' });
 
+// --- Insurance ---
+Patient.hasMany(Insurance, { foreignKey: 'patient_id', onDelete: 'SET NULL' });
+Insurance.belongsTo(Patient, { foreignKey: 'patient_id' });
+
 
 module.exports = {
     User,
@@ -95,7 +101,10 @@ module.exports = {
     LabTest,
     LabReport,
     Vital,
-    BloodBank
+    BloodBank,
+    Insurance,
+    Ambulance
 };
+
 
 

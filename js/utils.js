@@ -17,6 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
+});
+
 
 // Premium Notification System
 class NotificationManager {

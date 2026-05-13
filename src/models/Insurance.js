@@ -38,11 +38,7 @@ const Insurance = sequelize.define('Insurance', {
     },
     patient_id: {
         type: DataTypes.INTEGER,
-        allowNull: true,
-        references: {
-            model: 'Patients',
-            key: 'id'
-        }
+        allowNull: true
     },
     asset_name: {
         type: DataTypes.STRING,

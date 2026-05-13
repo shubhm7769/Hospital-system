@@ -94,24 +94,24 @@
                                 <td>
                                     <%= item.description %>
                                 </td>
-                                <td style="text-align: right; font-weight: 700;">$<%= item.amount %>
+                                <td style="text-align: right; font-weight: 700;">₹<%= item.amount %>
                                 </td>
                             </tr>
                             <% }) %>
                                 <% } else { %>
                                     <tr>
                                         <td>Consultation Fees</td>
-                                        <td style="text-align: right; font-weight: 700;">$<%= bill.consultation_fees %>
+                                        <td style="text-align: right; font-weight: 700;">₹<%= bill.consultation_fees %>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td>Treatment Charges</td>
-                                        <td style="text-align: right; font-weight: 700;">$<%= bill.treatment_charges %>
+                                        <td style="text-align: right; font-weight: 700;">₹<%= bill.treatment_charges %>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td>Medicine Charges</td>
-                                        <td style="text-align: right; font-weight: 700;">$<%= bill.medicine_charges %>
+                                        <td style="text-align: right; font-weight: 700;">₹<%= bill.medicine_charges %>
                                         </td>
                                     </tr>
                                     <% } %>
@@ -121,7 +121,7 @@
                         <td style="font-weight: 800; color: var(--primary-dark); font-size: 1.125rem;">Total Payable
                             Amount</td>
                         <td style="text-align: right; font-weight: 900; color: var(--primary-dark); font-size: 1.5rem;">
-                            $<%= bill.total_amount %>
+                            ₹<%= bill.total_amount %>
                         </td>
                     </tr>
                 </tfoot>

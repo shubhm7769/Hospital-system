@@ -78,12 +78,17 @@
                         </td>
                         <td style="color: #10b981; font-weight: 700;">₹<%= Number(p.coverage_amount).toLocaleString() %></td>
                         <td style="font-size: 0.8rem;">
-                            <div style="color: <%= new Date(p.expiry_date) < new Date() ? '#f43f5e' : 'inherit' %>">
+                            <% const isExpired = new Date(p.expiry_date) < new Date(); %>
+                            <div <%- `style="color: ${isExpired ? '#f43f5e' : 'inherit'};"` %>>
                                 <%= new Date(p.expiry_date).toLocaleDateString() %>
                             </div>
                         </td>
                         <td>
-                            <span class="status-pill" style="background: <%= p.status === 'Active' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(244, 63, 94, 0.1)' %>; color: <%= p.status === 'Active' ? '#10b981' : '#f43f5e' %>;">
+                            <% 
+                                const statusBg = p.status === 'Active' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(244, 63, 94, 0.1)';
+                                const statusColor = p.status === 'Active' ? '#10b981' : '#f43f5e';
+                            %>
+                            <span class="status-pill" <%- `style="background: ${statusBg}; color: ${statusColor};"` %>>
                                 <%= p.status %>
                             </span>
                         </td>
